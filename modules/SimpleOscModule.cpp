@@ -104,11 +104,12 @@ void tOscModule_setParameter(tOscModule const osc, OscParams param_type,float in
 		    break;
 	    case OscType:
 	    {
-	        input = powf(2.0f, (uint8_t)(5.4 * input));
-	        if ((uint8_t)input != osc->oscType)
-	        {
-	            tOscModule_setType(osc, (uint8_t)input);
-	        }
+	        static const uint8_t oscillatorTypes[] = {
+	            OscTypeSawSquare, OscTypeSineTri, OscTypeSaw,
+	            OscTypePulse, OscTypeSine, OscTypeTri
+	        };
+	        const uint8_t typeIndex = (uint8_t)roundf(fminf(1.0f, fmaxf(0.0f, input)) * 5.0f);
+	        tOscModule_setType(osc, oscillatorTypes[typeIndex]);
 	        break;
 	    }
         case OscAmp:
@@ -346,4 +347,3 @@ void tOscModule_onNoteOn (tOscModule const osc, float vel)
         //osc->oscShape = osc->shapeSmoother.dest;
     }
 }
-

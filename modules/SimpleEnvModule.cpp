@@ -23,7 +23,7 @@ void tSimpleEnvModule_free (void** const env)
 void tSimpleEnvModule_tick (tSimpleEnvModule const env)
 {
 
-    float out = tADSRT_tick (&env->theEnv);
+    float out = tADSRE_tickFast (&env->theEnv);
     env->header.outputs[0] = out;
     //printf("%f\n", out);
 }
@@ -47,11 +47,11 @@ void tSimpleEnvModule_onNoteOn (tSimpleEnvModule const env, float velocity)
         // velo_level is the constant to scale the note with
         float velo_level = powf(10.0f, velocity_dB_scale*(velocity - 0.7f) * 0.025f); //divide by 20 equals  * 0.05f
 
-        tADSRT_on (&env->theEnv, velo_level);
+        tADSRE_on (&env->theEnv, velo_level);
     }
     else
     {
-        tADSRT_off (&env->theEnv);
+        tADSRE_off (&env->theEnv);
     }
 }
 
@@ -74,7 +74,7 @@ void tSimpleEnvModule_setParameter (tSimpleEnvModule const env, int parameter_id
         {
 
             float const theValue = LEAF_interpolateTableLookupFunction(input, env->envTimeTable);
-            tADSRT_setAttack (&env->theEnv, theValue);
+            tADSRE_setAttack (&env->theEnv, theValue);
             //printf("Attack: %f\n", theValue + 0.001f);
             break;
 
@@ -84,14 +84,14 @@ void tSimpleEnvModule_setParameter (tSimpleEnvModule const env, int parameter_id
         {
 
             float const theValue = LEAF_interpolateTableLookupFunction(input, env->envTimeTable);
-            tADSRT_setDecay (&env->theEnv, theValue);
+            tADSRE_setDecay (&env->theEnv, theValue);
             break;
 
         }
 
         case SimpEnvSustain:
         {
-            tADSRT_setSustain (&env->theEnv, input);
+            tADSRE_setSustain (&env->theEnv, input);
             //printf("Sustain: %f\n", input);
             break;
         }
@@ -100,27 +100,41 @@ void tSimpleEnvModule_setParameter (tSimpleEnvModule const env, int parameter_id
         {
 
             float const theValue = LEAF_interpolateTableLookupFunction(input, env->envTimeTable);
-            tADSRT_setRelease (&env->theEnv, theValue);
+            tADSRE_setRelease (&env->theEnv, theValue);
             break;
 
         }
 
         case SimpEnvLeak:
         {
-            tADSRT_setLeakFactor (&env->theEnv, 0.99995f + 0.00005f * (1.f - input));
+            tADSRE_setLeakFactor (&env->theEnv, 0.99995f + 0.00005f * (1.f - input));
             //printf("Leak: %f\n", 0.99995f + 0.00005f * (1.f - input));
             break;
         }
 
-        // case EnvShape:
-        // {
-        //     tADSRT_setShape (&env->theEnv, input);
-        //     break;
-        // }
-
         case SimpEnvVelocitySense:
         {
             env->velSense = input;
+            break;
+        }
+
+        case SimpEnvAttackShape:
+        {
+            if (input == 0.5f)
+            {
+                input = 0.5001f;
+            }
+            tADSRE_setAttackShape (&env->theEnv,input * 2.0f - 1.0f);
+            break;
+        }
+
+        case SimpEnvDecayShape:
+        {
+            if (input == 0.5f)
+            {
+                input = 0.5001f;
+            }
+            tADSRE_setDecayShape (&env->theEnv,input * 2.0f - 1.0f);
             break;
         }
 
@@ -140,15 +154,9 @@ void tSimpleEnvModule_initToPool (void** const env, float* const params, float i
 
     SimpleEnvModule->header.uniqueID = id;
 
-    if ((*mempool)->leaf->decayExpBuffer == NULL)
-    {
-        // exponential decay buffer falling from 1 to
-        tLookupTable_create (&m, &(*mempool)->leaf->decayExpBuffer);
-        tLookupTable_init ((*mempool)->leaf, (*mempool)->leaf->decayExpBuffer, 0.0001f, 20000.f, 4000.f, DECAY_EXP_BUFFER_SIZE);
-        LEAF_generate_exp ((*mempool)->leaf->decayExpBuffer->table, 0.001f, 0.0f, 1.0f, -0.0008f, DECAY_EXP_BUFFER_SIZE);
-    }
-    tADSRT_set (&SimpleEnvModule->theEnv, 1.0f, 1000.0f, 1.0f, 1000.0f, (*mempool)->leaf->decayExpBuffer->table, DECAY_EXP_BUFFER_SIZE, (*mempool)->leaf);
-    tADSRT_setSampleRate (&SimpleEnvModule->theEnv, m->leaf->sampleRate);
+
+    tADSRE_set (&SimpleEnvModule->theEnv, 1.0f, 1000.0f, 1.0f, 1000.0f, 0.0, 0.0, (*mempool)->leaf);
+    tADSRE_setSampleRate (&SimpleEnvModule->theEnv, m->leaf->sampleRate);
     //EnvModule->header.setterFunctions[EnvEventWatchFlag] = (tSetter) &tEnvModule_onNoteOn;
     if ((*mempool)->leaf->envTimeTable == NULL)
     {

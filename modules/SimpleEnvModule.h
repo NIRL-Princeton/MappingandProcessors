@@ -12,16 +12,17 @@
 #include "leaf-mempool.h"
 #include "leaf-envelopes.h"
 
-#define EXP_BUFFER_SIZE 2048
-#define DECAY_EXP_BUFFER_SIZE 2048
+
 typedef enum {
     SimpEnvEventWatchFlag, //all of them need this
+    SimpEnvVelocitySense,
     SimpEnvAttack,
     SimpEnvDecay,
     SimpEnvSustain,
     SimpEnvRelease,
     SimpEnvLeak,
-    SimpEnvVelocitySense,
+    SimpEnvAttackShape,
+    SimpEnvDecayShape,
     SimpEnvNumParams //all of them need this
 } SimpEnvParams;
 
@@ -29,7 +30,7 @@ typedef enum {
 
 typedef struct _tSimpleEnvModule {
     ModuleHeader header;
-    tADSRT theEnv;
+    tADSRE theEnv;
     float velSense;
     tLookupTable* envTimeTable;
     tMempool* mempool;

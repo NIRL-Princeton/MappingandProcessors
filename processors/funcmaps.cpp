@@ -37,6 +37,7 @@ namespace leaf
         (createModuleFunc) tSimpleEnvModule_init,
         (createModuleFunc) tADEnvModule_init,
         (createModuleFunc) tControlModule_init,
+        (createModuleFunc) tWCOscModule_init,
     };
 //
 //void createProcessor(float *params, tProcessor* proc,LEAF* leaf)

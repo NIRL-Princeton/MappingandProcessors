@@ -20,6 +20,8 @@
 #include "SimpleEnvModule.h"
 #include "ADEnvModule.h"
 #include "ControlModule.h"
+#include "WestCoastOscModule.h"
+
 typedef void (*createModuleFunc)(void** const module, float* const params, float id, LEAF* const leaf);
 
 #include "defs.h"

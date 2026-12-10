@@ -35,7 +35,7 @@ void tTemplateModule_initToPool(void** const template_, float* const params, flo
     // TODO: Add ModuleTypeTemplateModule to the ModuleType enum in defs.h
     TemplateModule->header.moduleType = ModuleTypeTemplateModule;
 
-    // tTemplate_create() and tTemplate_init() are functions that should exist in LEAF for your module
+        // if your module uses some leaf object, here's where you create and init those: tTemplate_create() and tTemplate_init() are functions that should exist in LEAF for your module
     tTemplate_create(mempool, (tTemplate**)&TemplateModule->theTemplate);
     tTemplate_init(m->leaf,(tTemplate*)TemplateModule->theTemplate, 500.0f, 50000.f);
 
@@ -104,8 +104,9 @@ void tTemplateModule_setSampleRate (tTemplateModule const template_, float const
 //TODO: include your .h file in funcmaps.h
 //TODO: include your init function in funcmaps.c
 //TODO: make sure your type name is in defs.h
-//TODO: for the C++ code in JUCE project, add your parameters to the array in parameterArrays.h
-//TODO: for the C++ code in JUCE project, create a TemplateModuleProcessor.cpp and TemplateModuleProcessor.h in either Processors or Modulators and
+//TODO: for the C++ code in JUCE project, add your parameters to the array in parameterArrays.h (and change the number of elements in the array to match the number of modules, including your new one
+//TODO: for the C++ code in JUCE project, create a TemplateModuleProcessor.cpp and TemplateModuleProcessor.h in either Processors or Modulators
 //fill that info in
-//TODO: for the C++ code in JUCE project, add it to ModuleList.cpp (include it's processor.h file and add it to the list where it belongs)
+//TODO: for the C++ code in JUCE project, add it to ModuleList.cpp in source/interface/sections (include it's processor.h file and add it to the list where it belongs)
 //TODO: for the C++ code in JUCE project, add it to the ModulationModuleSection or SoundModuleSection, so it shows up in the dropdown
+//TODO: for the C++ code in JUCE project, add it to the list of types in source/common/module_type_info.h

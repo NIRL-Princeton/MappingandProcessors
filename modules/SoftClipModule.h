@@ -59,6 +59,6 @@ void tSoftClipModule_tick (tSoftClipModule const c);
 void tSoftClipModule_setParameter(tSoftClipModule const c, int parameter_id, float input);
 // Non-modulatable setters
 
-
+void tSoftClipModule_setSampleRate(tSoftClipModule const c, float sr);
 
 #endif //SOFTCLIPMODULE_H

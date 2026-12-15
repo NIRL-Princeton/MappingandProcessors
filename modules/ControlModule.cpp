@@ -30,7 +30,7 @@ void tControlModule_tick (tControlModule const ctl)
 
 void tControlModule_setSampleRate (tControlModule const env, float sr)
 {
-    //how to handle this? if then cases for different types?
+    tExpSmooth_setSampleRate(&env->smooth, sr);
 }
 
 uint8_t tControlModule_getCCNum (tControlModule const ctl)

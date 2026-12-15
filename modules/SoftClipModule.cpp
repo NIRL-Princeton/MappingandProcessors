@@ -137,3 +137,8 @@ void tSoftClipModule_initToPool(void** const c, float* const params, float id, t
     SoftClipModule->header.moduleType = ModuleTypeSoftClipModule;
 }
 
+
+void tSoftClipModule_setSampleRate(tSoftClipModule const c, float sr)
+{
+    ;
+}

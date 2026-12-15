@@ -168,5 +168,10 @@ void tDelayModule_setParameter(tDelayModule const delay, DelParams param_type,fl
 
 void tDelayModule_setSampleRate (tDelayModule const delay, float const sr)
 {
-    //tDelay_setSampleRate(delay, sr);
+    tTapeDelay_setSampleRate(delay->theDelay,sr);
+    tSVF_setSampleRate(&delay->lp, sr);
+    tSVF_setSampleRate(&delay->hp,  sr);
+    tHighpass_setSampleRate(&delay->shaperHp, sr);
+    //probably should implement some sample rate adjustment for the feedback leveler.
+    //tFeedbackLeveler_setSampleRate(&delay->feedbackControl, sr);
 }

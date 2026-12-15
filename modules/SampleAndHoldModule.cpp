@@ -139,3 +139,13 @@ void tSampleAndHoldModule_tick (tSampleAndHoldModule const sampHold)
     //sampHold->currSample = tRamp_tick(&sampHold->sampleSmoother) * sampHold->gain;
     sampHold->header.outputs[0] = sampHold->currSample * sampHold->mix + input * (1 - sampHold->mix);
 }
+
+void tSampleAndHoldModule_setSampleRate (tSampleAndHoldModule const sampHold, float sr)
+{
+    sampHold->sampleRate = sr;
+    sampHold->invSampleRate = 1.f / sr;
+    tSlopeRamp_setSampleRate(&sampHold->gainSmoother, sr);
+    tSlopeRamp_setSampleRate(&sampHold->mixSmoother, sr);
+
+
+}

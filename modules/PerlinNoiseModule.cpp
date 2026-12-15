@@ -101,3 +101,9 @@ void tPerlNoiseModule_setAmp (tPerlNoiseModule const perlNoise, float amp)
 {
     perlNoise->amp = amp;
 }
+
+void tPerlinNoiseModule_setSampleRate (tPerlNoiseModule const perlNoise, float sr)
+{
+    tSlopeRamp_setSampleRate(&perlNoise->gainSmoother, sr);
+    tPerlinNoise_setSampleRate(&perlNoise->thePerlNoise, sr);
+}

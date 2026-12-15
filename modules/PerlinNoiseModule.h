@@ -51,5 +51,5 @@ void tPerlNoiseModule_tick (tPerlNoiseModule const perlNoise);
 void tPerlNoiseModule_setRate(tPerlNoiseModule const perlNoise, float rate);
 void tPerlNoiseModule_setEnergy(tPerlNoiseModule const perlNoise, float energy);
 void tPerlNoiseModule_setAmp(tPerlNoiseModule const perlNoise, float gain);
-
+void tPerlinNoiseModule_setSampleRate (tPerlNoiseModule const perlNoise, float sr);
 #endif // ELECTORSYNTH_PERLINNOISEMODULE_H

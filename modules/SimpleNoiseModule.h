@@ -38,5 +38,6 @@ void tSimpNoiseModule_free(void** const simpNoise);
 void tSimpNoiseModule_setParameter(tSimpNoiseModule const simpNoise, SimpNosParams param_type,float input);
 // Modulatable setters
 void tSimpNoiseModule_tick (tSimpNoiseModule const simpNoise);
+void tSimpNoiseModule_setSampleRate (tSimpNoiseModule const simpNoise, float sr);
 
 #endif // ELECTORSYNTH_SIMPLENOISEMODULE_H

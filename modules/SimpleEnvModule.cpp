@@ -56,10 +56,7 @@ void tSimpleEnvModule_onNoteOn (tSimpleEnvModule const env, float velocity)
 }
 
 
-void tSimpleEnvModule_setSampleRate (tSimpleEnvModule const env, float sr)
-{
-    //how to handle this? if then cases for different types?
-}
+
 void tSimpleEnvModule_setParameter (tSimpleEnvModule const env, int parameter_id, float input)
 {
     switch (parameter_id)
@@ -175,3 +172,7 @@ void tSimpleEnvModule_initToPool (void** const env, float* const params, float i
     #endif
 }
 
+void tSimpleEnvModule_setSampleRate (tSimpleEnvModule const env, float sr)
+{
+    tADSRE_setSampleRate (&env->theEnv, sr);
+}

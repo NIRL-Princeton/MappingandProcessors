@@ -221,3 +221,15 @@ void tStringModule_setSlidePosition(tStringModule const s, float input)
 
 
 }
+
+void tStringModule_setSampleRate (tStringModule const s, float sr)
+{
+    tSimpleLivingString3_setSampleRate (s->theString, sr);
+
+    tExpSmooth_setSampleRate(&s->barSlideSmoother, sr);
+    tExpSmooth_setSampleRate(&s->barMovementSmoother, sr);
+    //tEnvelopeFollower_setSampleRate(&s->barNoiseSmoother, sr);
+    //tNoise_setSampleRate(&s->noise, sr);
+    tVZFilter_setSampleRate(&s->noiseFilter, sr);
+    //tPickupNonLinearity_setSampleRate(&s->pu, sr);
+}

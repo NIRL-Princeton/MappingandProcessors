@@ -136,3 +136,15 @@ void tStringBModule_setParameter(tStringBModule const s, StringModelParams param
             break;
     }
 }
+
+void tStringCModule_setSampleRate (tStringCModule const s, float sr)
+{
+    tSimpleLivingString3_setSampleRate (s->theString, sr);
+
+    tExpSmooth_setSampleRate(&s->barSlideSmoother, sr);
+    tExpSmooth_setSampleRate(&s->barMovementSmoother, sr);
+    //tEnvelopeFollower_setSampleRate(&s->barNoiseSmoother, sr);
+    //tNoise_setSampleRate(&s->noise, sr);
+    tVZFilter_setSampleRate(&s->noiseFilter, sr);
+    //tPickupNonLinearity_setSampleRate(&s->pu, sr);
+}

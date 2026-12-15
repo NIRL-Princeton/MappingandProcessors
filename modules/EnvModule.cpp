@@ -55,7 +55,7 @@ void tEnvModule_onNoteOn (tEnvModule const env, float velocity)
 
 void tEnvModule_setSampleRate (tEnvModule const env, float sr)
 {
-    //how to handle this? if then cases for different types?
+    tADSRT_setSampleRate (&env->theEnv, sr);
 }
 void tEnvModule_setParameter (tEnvModule const env, int parameter_id, float input)
 {

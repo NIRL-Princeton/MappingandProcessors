@@ -43,7 +43,7 @@ void tVCAModule_free(void** const VCA);
 void tVCAModule_tick (tVCAModule const VCA);
 
 void tVCAModule_setParameter(tVCAModule const VCA, VCAParams param_type, float input);
-
+void tVCAModule_setSampleRate (tVCAModule const osc, float sr);
 
 // Non-modulatable setters
 

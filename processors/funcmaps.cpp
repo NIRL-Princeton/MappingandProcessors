@@ -45,6 +45,7 @@ namespace leaf
         (createModuleFunc) tTubeDistortion2Module_init,
         (createModuleFunc) tStringBModule_init,
         (createModuleFunc) tStringCModule_init,
+        (createModuleFunc) tMIDIPitchControlModule_init,
     };
 //
 //void createProcessor(float *params, tProcessor* proc,LEAF* leaf)

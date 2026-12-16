@@ -40,6 +40,7 @@ add_library(procUtils
         modules/SimpleEnvModule.cpp
         modules/ADEnvModule.cpp
         modules/ControlModule.cpp
+        modules/MIDIPitchControlModule.cpp
         modules/WestCoastOscModule.cpp
         modules/WestCoast2Module.cpp
         modules/TubeDistortionModule.cpp

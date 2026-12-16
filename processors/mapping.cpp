@@ -25,6 +25,7 @@
 #include "SimpleEnvModule.h"
 #include "ADEnvModule.h"
 #include "ControlModule.h"
+#include "MIDIPitchControlModule.h"
 #include "WestCoastOscModule.h"
 #include "WestCoast2Module.h"
 #include "TubeDistortionModule.h"
@@ -143,6 +144,10 @@ void tMapping_setParameter(void* module, int paramID, float value) {
 
         case ModuleTypeControlModule:
             tControlModule_setParameter ((tControlModule) module, (ControlParams) paramID, value);
+            break;
+
+        case ModuleTypeMIDIPitchControlModule:
+            tMIDIPitchControlModule_setParameter((tMIDIPitchControlModule) module, paramID, value);
             break;
 
         case ModuleTypeWCOscModule:

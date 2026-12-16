@@ -22,6 +22,7 @@
 #include "SimpleEnvModule.h"
 #include "ADEnvModule.h"
 #include "ControlModule.h"
+#include "MIDIPitchControlModule.h"
 #include "WestCoastOscModule.h"
 #include "WestCoast2Module.h"
 #include "TubeDistortionModule.h"

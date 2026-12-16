@@ -81,7 +81,8 @@ typedef enum {
     ModuleTypeTubeDistortionModule,
     ModuleTypeWavefolderModule,
     ModuleTypeNonlinearShaperModule,
-    ModuleTypeTubeDistortion2Module
+    ModuleTypeTubeDistortion2Module,
+    ModuleTypeMIDIPitchControlModule
 
 } ModuleType;
 

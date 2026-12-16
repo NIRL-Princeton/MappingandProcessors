@@ -28,7 +28,7 @@ void tWavefolderModule_tick(tWavefolderModule const module)
     //the secret here is that it can wrap around the sin() function to zero again
     //a simple trick, but useful for frequency doubling etc.
 
-    bridgerectifier = sinf(bridgerectifier);
+    bridgerectifier = sinf(bridgerectifier); //TODO: JS - should make this an approximation or lookup
     if (inputSample > 0.0f) inputSample = bridgerectifier;
     else inputSample = -bridgerectifier;
     inputSample = tHighpass_tick(&module->highpass, inputSample);

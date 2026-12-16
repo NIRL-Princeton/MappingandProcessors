@@ -23,7 +23,7 @@ void tSimpleEnvModule_free (void** const env)
 void tSimpleEnvModule_tick (tSimpleEnvModule const env)
 {
 
-    float out = tADSRE_tickFast (&env->theEnv);
+    float out = tADSRE_tick (&env->theEnv);
     env->header.outputs[0] = out;
     //printf("%f\n", out);
 }
@@ -36,7 +36,7 @@ void tSimpleEnvModule_onNoteOn (tSimpleEnvModule const env, float velocity)
     {
         //velocity sensitivity from mystran on KVR forum
         // this would be a parameter from 0 to some maximum
-        // I just tried 20 and it feels nice
+        // I just tried 20 and it feels like a nice default
 
         float velocity_dB_scale = 40.0f * env->velSense;
 
@@ -45,7 +45,7 @@ void tSimpleEnvModule_onNoteOn (tSimpleEnvModule const env, float velocity)
         // but it doesn't really make any huge difference
 
         // velo_level is the constant to scale the note with
-        float velo_level = powf(10.0f, velocity_dB_scale*(velocity - 0.7f) * 0.025f); //divide by 20 equals  * 0.05f
+        float velo_level = powf(10.0f, velocity_dB_scale*(velocity - 0.7f) * 0.025f); //divide by 40 equals  * 0.025f
 
         tADSRE_on (&env->theEnv, velo_level);
     }

@@ -11,7 +11,9 @@ typedef enum {
     TubeDistortionEventWatchFlag,
     TubeDistortionInputGain,
     TubeDistortionOffset,
-    TubeDistortionShape,
+    TubeDistortionDrive,
+    TubeDistortionWarmth,
+    TubeDistortionAura,
     TubeDistortionOutputGain,
     TubeDistortionMix,
     TubeDistortionNumParams
@@ -19,12 +21,9 @@ typedef enum {
 
 typedef struct _tTubeDistortionModule {
     ModuleHeader header;
-    float shapeDivider;
     float inputGain;
-    float outputGain;
     float offset;
-    float mix;
-    tHighpass highpass;
+    tTubeDistortion distortion;
     tLookupTable* gainAmpTable;
     tMempool* mempool;
 } _tTubeDistortionModule;

@@ -18,10 +18,8 @@ void tTubeDistortionModule_tick(tTubeDistortionModule const module)
 {
     const float input = module->header.inputs[0];
     module->header.inputs[0] = 0.0f;
-
-    float sample = tanhf(input * 5.0f * module->inputGain + module->offset);
-    sample = (tHighpass_tick(&module->highpass, sample) * module->outputGain * module->mix)
-           + (input * (1.0f - module->mix));
+    float sample = input * 5.0f * module->inputGain + module->offset;
+    sample = tTubeDistortion_tick(&module->distortion, sample);
     module->header.outputs[0] = sample;
 }
 
@@ -36,16 +34,20 @@ void tTubeDistortionModule_setParameter(tTubeDistortionModule const module, int 
         case TubeDistortionOffset:
             module->offset = input * 2.0f - 1.0f;
             break;
-        case TubeDistortionShape: {
-            const float shape = input * 0.99f + 0.01f;
-            module->shapeDivider = 1.0f / (shape - shape * shape * shape * 0.3333333f);
+        case TubeDistortionDrive:
+            tTubeDistortion_setMultistage(&module->distortion, input * 2.0f);
             break;
-        }
+        case TubeDistortionWarmth:
+            tTubeDistortion_setWarmth(&module->distortion, input);
+            break;
+        case TubeDistortionAura:
+            tTubeDistortion_setAura(&module->distortion, input);
+            break;
         case TubeDistortionOutputGain:
-            module->outputGain = LEAF_interpolateTableLookupFunction(input, module->gainAmpTable);
+            tTubeDistortion_setGain(&module->distortion, LEAF_interpolateTableLookupFunction(input, module->gainAmpTable));
             break;
         case TubeDistortionMix:
-            module->mix = input;
+            tTubeDistortion_setWet(&module->distortion, input);
             break;
         default:
             break;
@@ -60,11 +62,7 @@ void tTubeDistortionModule_initToPool(void** const module, float* const params, 
     memcpy(distortion->header.params, params, TubeDistortionNumParams * sizeof(float));
 #endif
     distortion->mempool = pool;
-    tHighpass_init(pool->leaf, &distortion->highpass, 20.0f);
-    distortion->inputGain = 1.0f;
-    distortion->outputGain = 1.0f;
-    distortion->offset = 0.0f;
-    distortion->shapeDivider = 1.0f;
+    tTubeDistortion_init(pool->leaf, &distortion->distortion);
     distortion->header.uniqueID = id;
 
     if (pool->leaf->gainAmpTable == NULL) {

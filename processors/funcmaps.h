@@ -21,6 +21,7 @@
 #include "ADEnvModule.h"
 #include "ControlModule.h"
 #include "WestCoastOscModule.h"
+#include "WestCoast2Module.h"
 
 typedef void (*createModuleFunc)(void** const module, float* const params, float id, LEAF* const leaf);
 

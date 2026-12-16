@@ -1,0 +1,55 @@
+//
+// Created by Matthew McWeeney on 8/3/26.
+//
+
+#ifndef ELECTORSYNTH_WESTCOAST2MODULE_H
+#define ELECTORSYNTH_WESTCOAST2MODULE_H
+
+#include "leaf.h"
+#include "defs.h"
+#include "leaf-mempool.h"
+#include "leaf-oscillators.h"
+#include "leaf-envelopes.h"
+
+typedef enum {
+    WCOsc2EventWatchFlag,
+    WCOsc2Harmonic,
+    WCOsc2PitchFine,
+    WCOsc2Pitch,
+    WCOsc2Timbre,
+    WCOsc2Amp,
+    WCOsc2Gain,
+    WCOsc2NumParams
+} WCOsc2Params;
+
+typedef struct _tWCOsc2Module {
+    ModuleHeader header;
+
+    tNonlinearShaperOscillator theOsc;
+
+    float note;
+    float pitchFine;
+    float harmonicMultiplier;
+    float shaperIndex;
+    float gain;
+    float amp;
+    tLookupTable* gainAmpTable;
+    tLookupTable* mtofTable;
+    tLookupTable* shaperTable;
+    float sr;
+    float invSr;
+    float testCheb[128];
+
+    tMempool* mempool;
+} _tWCOsc2Module;
+
+typedef _tWCOsc2Module* tWCOsc2Module;
+
+void tWCOsc2Module_init(void** const osc, float* const params, float id, LEAF* const leaf);
+void tWCOsc2Module_initToPool(void** const osc, float* const params, float id, tMempool** const mempool);
+void tWCOsc2Module_free(void** const osc);
+void tWCOsc2Module_setParameter(tWCOsc2Module const osc, WCOsc2Params param_type, float input);
+void tWCOsc2Module_tick(tWCOsc2Module const osc);
+void tWCOsc2Module_setSampleRate(tWCOsc2Module const osc, float sr);
+
+#endif // ELECTORSYNTH_WESTCOAST2MODULE_H

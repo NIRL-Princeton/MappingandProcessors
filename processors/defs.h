@@ -76,7 +76,8 @@ typedef enum {
     ModuleTypeControlModule,
     ModuleTypeStringBModule,
     ModuleTypeStringCModule,
-	ModuleTypeWCOscModule
+	ModuleTypeWCOscModule,
+    ModuleTypeWCOsc2Module
 
 } ModuleType;
 

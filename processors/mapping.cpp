@@ -24,6 +24,7 @@
 #include "ADEnvModule.h"
 #include "ControlModule.h"
 #include "WestCoastOscModule.h"
+#include "WestCoast2Module.h"
 // Process mapping function
 #ifdef __cplusplus
 namespace leaf
@@ -116,6 +117,10 @@ void tMapping_setParameter(void* module, int paramID, float value) {
 
         case ModuleTypeWCOscModule:
             tWCOscModule_setParameter ((tWCOscModule) module, (WCOscParams) paramID, value);
+            break;
+
+        case ModuleTypeWCOsc2Module:
+            tWCOsc2Module_setParameter ((tWCOsc2Module) module, (WCOsc2Params) paramID, value);
             break;
 
         default:

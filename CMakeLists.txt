@@ -39,6 +39,7 @@ add_library(procUtils
         modules/ADEnvModule.cpp
         modules/ControlModule.cpp
         modules/WestCoastOscModule.cpp
+        modules/WestCoast2Module.cpp
 )
 
 # Include directories for procUtils

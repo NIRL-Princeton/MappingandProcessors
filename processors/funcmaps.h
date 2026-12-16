@@ -9,6 +9,8 @@
 #include "LFOModule.h"
 #include "SimpleOscModule.h"
 #include "StringModule.h"
+#include "StringBModule.h"
+#include "StringCModule.h"
 #include "VCAModule.h"
 #include "SoftClipModule.h"
 #include "DelayModule.h"
@@ -23,6 +25,7 @@
 #include "WestCoastOscModule.h"
 #include "WestCoast2Module.h"
 #include "TubeDistortionModule.h"
+#include "TubeDistortion2Module.h"
 #include "WavefolderModule.h"
 #include "NonlinearShaperModule.h"
 

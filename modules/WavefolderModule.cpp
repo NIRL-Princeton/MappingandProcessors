@@ -19,10 +19,24 @@ void tWavefolderModule_tick(tWavefolderModule const module)
     const float input = module->header.inputs[0];
     module->header.inputs[0] = 0.0f;
 
-    float sample = tanhf(input * 5.0f * module->inputGain + module->offset);
-    sample = (tHighpass_tick(&module->highpass, sample) * module->outputGain * module->mix)
-           + (input * (1.0f - module->mix));
-    module->header.outputs[0] = sample;
+    float drySample = input;
+    float inputSample = input * module->inputGain + module->offset;
+
+    float bridgerectifier = fabsf(inputSample)*module->shape;;
+    if (bridgerectifier > module->shape) bridgerectifier = module->shape;
+    //max value for sine function
+    //the secret here is that it can wrap around the sin() function to zero again
+    //a simple trick, but useful for frequency doubling etc.
+
+    bridgerectifier = sinf(bridgerectifier);
+    if (inputSample > 0.0f) inputSample = bridgerectifier;
+    else inputSample = -bridgerectifier;
+    inputSample = tHighpass_tick(&module->highpass, inputSample);
+    //blend according to density control
+    inputSample *= module->outputGain;
+    inputSample = (drySample * module->dry)+(inputSample*module->mix);
+
+    module->header.outputs[0] = inputSample;
 }
 
 void tWavefolderModule_setParameter(tWavefolderModule const module, int parameter_id, float input)
@@ -37,8 +51,7 @@ void tWavefolderModule_setParameter(tWavefolderModule const module, int paramete
             module->offset = input * 2.0f - 1.0f;
             break;
         case WavefolderShape: {
-            const float shape = input * 0.99f + 0.01f;
-            module->shapeDivider = 1.0f / (shape - shape * shape * shape * 0.3333333f);
+            module->shape = (input * 2.0f + 1.0f) * 3.14159265358979323846f;
             break;
         }
         case WavefolderOutputGain:
@@ -46,6 +59,7 @@ void tWavefolderModule_setParameter(tWavefolderModule const module, int paramete
             break;
         case WavefolderMix:
             module->mix = input;
+            module->dry = 1.0f - input;
             break;
         default:
             break;
@@ -64,7 +78,7 @@ void tWavefolderModule_initToPool(void** const module, float* const params, floa
     folder->inputGain = 1.0f;
     folder->outputGain = 1.0f;
     folder->offset = 0.0f;
-    folder->shapeDivider = 1.0f;
+    folder->shape = 1.0f;
     folder->header.uniqueID = id;
 
     if (pool->leaf->gainAmpTable == NULL) {

@@ -80,7 +80,8 @@ typedef enum {
     ModuleTypeWCOsc2Module,
     ModuleTypeTubeDistortionModule,
     ModuleTypeWavefolderModule,
-    ModuleTypeNonlinearShaperModule
+    ModuleTypeNonlinearShaperModule,
+    ModuleTypeTubeDistortion2Module
 
 } ModuleType;
 

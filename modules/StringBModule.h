@@ -45,7 +45,7 @@ void tStringBModule_initToPool(void** const module, float* const params, float i
 void tStringBModule_free(void** const env);
 //init processors
 // Non-modulatable setters for tStringBModule
-void tStringBModule_setParameter(tStringBModule const s, StringModelParams param, float input);
+void tStringBModule_setParameter(tStringBModule const s, StringBModuleParams param, float input);
 
 void tStringBModule_onNoteOn(tStringBModule const s, float velocity);
 void tStringBModule_onNoteOn(tStringBModule const env, float vel);

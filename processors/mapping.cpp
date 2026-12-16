@@ -12,6 +12,8 @@
 #include "EnvModule.h"
 #include "FilterModule.h"
 #include "StringModule.h"
+#include "StringBModule.h"
+#include "StringCModule.h"
 #include "LFOModule.h"
 #include "SoftClipModule.h"
 #include "DelayModule.h"
@@ -26,6 +28,7 @@
 #include "WestCoastOscModule.h"
 #include "WestCoast2Module.h"
 #include "TubeDistortionModule.h"
+#include "TubeDistortion2Module.h"
 #include "WavefolderModule.h"
 #include "NonlinearShaperModule.h"
 // Process mapping function
@@ -74,12 +77,24 @@ void tMapping_setParameter(void* module, int paramID, float value) {
             tStringModule_setParameter((tStringModule) module, (StringModuleParams) paramID, value);
             break;
 
+        case ModuleTypeStringBModule:
+            tStringBModule_setParameter((tStringBModule) module, (StringBModuleParams) paramID, value);
+            break;
+
+        case ModuleTypeStringCModule:
+            tStringCModule_setParameter((tStringCModule) module, (StringCModuleParams) paramID, value);
+            break;
+
         case ModuleTypeSoftClipModule:
             tSoftClipModule_setParameter((tSoftClipModule) module, (SoftClipModuleParams) paramID, value);
             break;
 
         case ModuleTypeTubeDistortionModule:
             tTubeDistortionModule_setParameter((tTubeDistortionModule) module, paramID, value);
+            break;
+
+        case ModuleTypeTubeDistortion2Module:
+            tTubeDistortion2Module_setParameter((tTubeDistortion2Module) module, paramID, value);
             break;
 
         case ModuleTypeWavefolderModule:

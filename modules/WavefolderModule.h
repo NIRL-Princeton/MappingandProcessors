@@ -19,11 +19,12 @@ typedef enum {
 
 typedef struct _tWavefolderModule {
     ModuleHeader header;
-    float shapeDivider;
+    float shape;
     float inputGain;
     float outputGain;
     float offset;
     float mix;
+    float dry;
     tHighpass highpass;
     tLookupTable* gainAmpTable;
     tMempool* mempool;

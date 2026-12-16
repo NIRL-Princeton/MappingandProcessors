@@ -42,6 +42,9 @@ namespace leaf
         (createModuleFunc) tTubeDistortionModule_init,
         (createModuleFunc) tWavefolderModule_init,
         (createModuleFunc) tNonlinearShaperModule_init,
+        (createModuleFunc) tTubeDistortion2Module_init,
+        (createModuleFunc) tStringBModule_init,
+        (createModuleFunc) tStringCModule_init,
     };
 //
 //void createProcessor(float *params, tProcessor* proc,LEAF* leaf)

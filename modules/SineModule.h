@@ -16,6 +16,7 @@ typedef enum {
     SineHarmonic,
     SinePitchFine,
     SinePitch,
+    SineFreqOffset,
     SineAmp,
     SineGain,
     SineNumParams
@@ -38,6 +39,8 @@ typedef struct _tSineModule {
     float pitchFine;
     float harmonicMultiplier;
     float gain;
+    float freqOffset;
+    float finalFreq;
     float amp;
     tLookupTable* gainAmpTable;
     tLookupTable* mtofTable;

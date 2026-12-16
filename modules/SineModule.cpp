@@ -38,7 +38,11 @@ void tSineModule_setParameter(tSineModule osc, SineParams param_type, float inpu
 	        osc->note = (input * 127.0f) + osc->pitchFine;
 	        //input = osc->mtofTable->table[(int)(input*16383)];
 	        input = (LEAF_interpolateTableLookupFunction(osc->note * INV_LEAF_MODULE_MAX_MIDI_NOTE, osc->mtofTable));
-	        tCycle_setFreq(&osc->theSine, input * osc->harmonicMultiplier);
+            osc->finalFreq = input;
+	        break;
+	    case SineFreqOffset:
+	        //tOscModule_setInputNote (osc, input * 127.f);
+            osc->freqOffset = input * 4000.0f - 2000.0f;;
 	        break;
 	    case SineAmp:
 	        osc->amp = input;
@@ -63,7 +67,8 @@ void tSineModule_initToPool(void** const osc, float* const param, float id, tMem
     SineModule->mempool = m;
     SineModule->invSr = m->leaf->invSampleRate;
     SineModule->sr = m->leaf->sampleRate;
-
+    SineModule->freqOffset = 0.0f;
+    SineModule->finalFreq = 0.0f;
     //tRamp_init(SineModule->mempool->leaf, (tRamp*)&SineModule->pitchSmooth, 1.0f, 1);
 
     //tCycle_create (mempool, &SineModule->theSine);
@@ -118,14 +123,13 @@ void tSineModule_free(void** const osc)
 // tick function
 void tSineModule_tick (tSineModule const osc)
 {
-
     //const float input = noise->header.summedInput + buffer[0];
     osc->header.inputs[0] = 0.0f;
     //tSineModule_setParameter(osc, SineFreqParam, MIDIpitch)
     //osc->amp = tSlopeRamp_tick(&osc->ampSmoother);
-
+    tCycle_setFreq(&osc->theSine, (osc->finalFreq * osc->harmonicMultiplier) + osc->freqOffset);
     //printf("%f",osc->amp);
-    osc->header.outputs[0] = tCycle_tick(&osc->theSine)* osc->amp * osc->gain;
+    osc->header.outputs[0] = tCycle_tick(&osc->theSine) * osc->amp * osc->gain;
 }
 
 // void tOscModule_setGlideOrigin(tSineModule const osc, float originNote)

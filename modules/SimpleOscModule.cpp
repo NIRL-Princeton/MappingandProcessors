@@ -32,9 +32,7 @@ void tOscModule_setParameter(tOscModule const osc, OscParams param_type,float in
 	    case OscHarmonic:
 	    {
 	        input = (input - .5f) * 30.f;
-	        if (osc->hStepped) {
-	            input = roundf(input);
-	        }
+	        input = roundf(input);
 	        if (input >= 0.0f) {
 	            osc->harmonicMultiplier = (input + 1.0f);
 	        } else {
@@ -45,9 +43,9 @@ void tOscModule_setParameter(tOscModule const osc, OscParams param_type,float in
 	    case OscPitchOffset:
 	    {
 	        input = (input - .5f) * 24.f;
-	        if (osc->pStepped) {
-	            input = roundf(input);
-	        }
+
+	        input = roundf(input);
+
 	        osc->pitchOffset = input;
 	        break;
 	    }

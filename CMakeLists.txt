@@ -40,6 +40,9 @@ add_library(procUtils
         modules/ControlModule.cpp
         modules/WestCoastOscModule.cpp
         modules/WestCoast2Module.cpp
+        modules/TubeDistortionModule.cpp
+        modules/WavefolderModule.cpp
+        modules/NonlinearShaperModule.cpp
 )
 
 # Include directories for procUtils

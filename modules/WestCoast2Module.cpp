@@ -32,11 +32,16 @@ void tWCOsc2Module_setParameter(tWCOsc2Module osc, WCOsc2Params param_type, floa
         case WCOsc2Pitch:
             osc->note = (input * 127.0f) + osc->pitchFine;
             input = LEAF_interpolateTableLookupFunction(osc->note * INV_LEAF_MODULE_MAX_MIDI_NOTE, osc->mtofTable);
-            tNonlinearShaperOscillator_setFreq(&osc->theOsc, input * osc->harmonicMultiplier);
+            tNonlinearShaperOscillator_setFreq(&osc->theOscO, input * osc->harmonicMultiplier);
+            tNonlinearShaperOscillator_setFreq(&osc->theOscE, input * osc->harmonicMultiplier);
             break;
-        case WCOsc2Timbre:
-            osc->shaperIndex = input;
-            tNonlinearShaperOscillator_setDistortionIndex(&osc->theOsc, input);
+        case WCOsc2Odd:
+            osc->shaperIndexO = input;
+            tNonlinearShaperOscillator_setDistortionIndex(&osc->theOscO, input);
+            break;
+        case WCOsc2Even:
+            osc->shaperIndexE = input;
+            tNonlinearShaperOscillator_setDistortionIndex(&osc->theOscE, input);
             break;
         case WCOsc2Amp:
             osc->amp = input;
@@ -62,24 +67,39 @@ void tWCOsc2Module_initToPool(void** const osc, float* const param, float id, tM
     module->invSr = m->leaf->invSampleRate;
     module->sr = m->leaf->sampleRate;
 
-    if (module->mempool->leaf->WCShaperTable == NULL) {
-        tLookupTable_create(&module->mempool, &module->mempool->leaf->WCShaperTable);
-        tLookupTable_init(module->mempool->leaf, module->mempool->leaf->WCShaperTable, 0.f, 1.0f, 1.f, 4096);
+
+    if (module->mempool->leaf->WCShaperTableO == NULL) {
+        tLookupTable_create(&module->mempool, &module->mempool->leaf->WCShaperTableO);
+        tLookupTable_init(module->mempool->leaf, module->mempool->leaf->WCShaperTableO, 0.f, 1.0f, 1.f, 4096);
 
         float theAmps[24];
         theAmps[0] = 0.0f;
-        for (int i = 1; i < 24; i++)
+        for (int i = 2; i < 24; i+=2)
+        {
             theAmps[i] = 1.0f;
-
-        chebyFill(module->mempool->leaf->WCShaperTable->tableSize,
-                  module->mempool->leaf->WCShaperTable->table, 12, theAmps, 1, 1, 1);
+        }
+        chebyFill(module->mempool->leaf->WCShaperTableO->tableSize,
+                  module->mempool->leaf->WCShaperTableO->table, 21, theAmps, 1, 1, 1);
     }
 
-    for (int i = 0; i < 64; i++)
-        module->testCheb[i] = module->mempool->leaf->WCShaperTable->table[i];
+    if (module->mempool->leaf->WCShaperTableE == NULL) {
+        tLookupTable_create(&module->mempool, &module->mempool->leaf->WCShaperTableE);
+        tLookupTable_init(module->mempool->leaf, module->mempool->leaf->WCShaperTableE, 0.f, 1.0f, 1.f, 4096);
 
-    module->shaperTable = module->mempool->leaf->WCShaperTable;
-    tNonlinearShaperOscillator_init(module->mempool->leaf, &module->theOsc, 1, module->shaperTable);
+        float theAmps[24];
+        theAmps[0] = 0.0f;
+        for (int i = 1; i < 24; i+=2)
+        {
+            theAmps[i] = 1.0f;
+        }
+        chebyFill(module->mempool->leaf->WCShaperTableE->tableSize,
+                  module->mempool->leaf->WCShaperTableE->table, 21, theAmps, 1, 1, 1);
+    }
+
+    module->shaperTableO = module->mempool->leaf->WCShaperTableO;
+    module->shaperTableE = module->mempool->leaf->WCShaperTableE;
+    tNonlinearShaperOscillator_init(module->mempool->leaf, &module->theOscO, 1, module->shaperTableO);
+    tNonlinearShaperOscillator_init(module->mempool->leaf, &module->theOscE, 1, module->shaperTableE);
 
     if (module->mempool->leaf->mtofTable == NULL) {
         tLookupTable_create(&module->mempool, &module->mempool->leaf->mtofTable);
@@ -110,12 +130,14 @@ void tWCOsc2Module_free(void** const osc)
 void tWCOsc2Module_tick(tWCOsc2Module const osc)
 {
     osc->header.inputs[0] = 0.0f;
-    osc->header.outputs[0] = tNonlinearShaperOscillator_tick(&osc->theOsc) * osc->amp * osc->gain;
+    float theOut = tNonlinearShaperOscillator_tick(&osc->theOscO) + tNonlinearShaperOscillator_tick(&osc->theOscE);
+    osc->header.outputs[0] = theOut * osc->amp * 0.5f* osc->gain;
 }
 
 void tWCOsc2Module_setSampleRate(tWCOsc2Module const osc, float sr)
 {
     osc->sr = sr;
     osc->invSr = 1.0f / sr;
-    tNonlinearShaperOscillator_setSampleRate(&osc->theOsc, sr);
+    tNonlinearShaperOscillator_setSampleRate(&osc->theOscO, sr);
+    tNonlinearShaperOscillator_setSampleRate(&osc->theOscE, sr);
 }

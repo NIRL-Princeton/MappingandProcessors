@@ -77,7 +77,10 @@ typedef enum {
     ModuleTypeStringBModule,
     ModuleTypeStringCModule,
 	ModuleTypeWCOscModule,
-    ModuleTypeWCOsc2Module
+    ModuleTypeWCOsc2Module,
+    ModuleTypeTubeDistortionModule,
+    ModuleTypeWavefolderModule,
+    ModuleTypeNonlinearShaperModule
 
 } ModuleType;
 

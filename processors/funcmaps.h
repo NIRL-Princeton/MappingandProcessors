@@ -22,6 +22,9 @@
 #include "ControlModule.h"
 #include "WestCoastOscModule.h"
 #include "WestCoast2Module.h"
+#include "TubeDistortionModule.h"
+#include "WavefolderModule.h"
+#include "NonlinearShaperModule.h"
 
 typedef void (*createModuleFunc)(void** const module, float* const params, float id, LEAF* const leaf);
 

@@ -25,6 +25,9 @@
 #include "ControlModule.h"
 #include "WestCoastOscModule.h"
 #include "WestCoast2Module.h"
+#include "TubeDistortionModule.h"
+#include "WavefolderModule.h"
+#include "NonlinearShaperModule.h"
 // Process mapping function
 #ifdef __cplusplus
 namespace leaf
@@ -73,6 +76,18 @@ void tMapping_setParameter(void* module, int paramID, float value) {
 
         case ModuleTypeSoftClipModule:
             tSoftClipModule_setParameter((tSoftClipModule) module, (SoftClipModuleParams) paramID, value);
+            break;
+
+        case ModuleTypeTubeDistortionModule:
+            tTubeDistortionModule_setParameter((tTubeDistortionModule) module, paramID, value);
+            break;
+
+        case ModuleTypeWavefolderModule:
+            tWavefolderModule_setParameter((tWavefolderModule) module, paramID, value);
+            break;
+
+        case ModuleTypeNonlinearShaperModule:
+            tNonlinearShaperModule_setParameter((tNonlinearShaperModule) module, paramID, value);
             break;
 
         case ModuleTypeDelayModule:

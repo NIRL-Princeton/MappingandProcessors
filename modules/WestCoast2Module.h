@@ -16,7 +16,8 @@ typedef enum {
     WCOsc2Harmonic,
     WCOsc2PitchFine,
     WCOsc2Pitch,
-    WCOsc2Timbre,
+    WCOsc2Odd,
+    WCOsc2Even,
     WCOsc2Amp,
     WCOsc2Gain,
     WCOsc2NumParams
@@ -25,20 +26,22 @@ typedef enum {
 typedef struct _tWCOsc2Module {
     ModuleHeader header;
 
-    tNonlinearShaperOscillator theOsc;
+    tNonlinearShaperOscillator theOscO;
+    tNonlinearShaperOscillator theOscE;
 
     float note;
     float pitchFine;
     float harmonicMultiplier;
-    float shaperIndex;
+    float shaperIndexO;
+    float shaperIndexE;
     float gain;
     float amp;
     tLookupTable* gainAmpTable;
     tLookupTable* mtofTable;
-    tLookupTable* shaperTable;
+    tLookupTable* shaperTableO;
+    tLookupTable* shaperTableE;
     float sr;
     float invSr;
-    float testCheb[128];
 
     tMempool* mempool;
 } _tWCOsc2Module;

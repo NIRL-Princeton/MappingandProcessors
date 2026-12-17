@@ -33,10 +33,8 @@ typedef enum FlagFiltTypes{
     FiltTypeLowShelf = 64,
     FiltTypeNotch = 128,
     FiltTypeLadderLowpass = 256
-};
+} FlagFiltTypes;
 
-//the actual frequency setter function
-//typedef void (*tFiltInternalParamSetFunc)(void*, float);
 
 typedef struct _tFiltModule {
     ModuleHeader header;

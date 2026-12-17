@@ -1,28 +1,28 @@
 //
 // Created by Davis Polito on 4/29/25.
 //
-#include "StringBModule.h"
+#include "StringCModule.h"
+#include "string.h"
 
-
-void tStringBModule_init(void** const module, float* params, float id, LEAF* const leaf)
+void tStringCModule_init(void** const module, float* params, float id, LEAF* const leaf)
 {
-    tStringBModule_initToPool(module, params, id, &leaf->mempool);
+    tStringCModule_initToPool(module, params, id, &leaf->mempool);
 }
 
-void tStringBModule_free(void** const mod)
+void tStringCModule_free(void** const mod)
 {
-    _tStringBModule* module =(tStringBModule )(*mod);
+    _tStringCModule* module =(tStringCModule )(*mod);
     mpool_free((char*)module, module->mempool);
 }
-void tStringBModule_initToPool(void** const s, float* const params, float id, tMempool** const mempool)
+void tStringCModule_initToPool(void** const s, float* const params, float id, tMempool** const mempool)
 {
     tMempool* m = *mempool;
-    _tStringBModule* module = (_tStringBModule *)(*s = (_tStringBModule*) mpool_alloc(sizeof(_tStringBModule), m));
+    _tStringCModule* module = (_tStringCModule *)(*s = (_tStringCModule*) mpool_alloc(sizeof(_tStringCModule), m));
     #ifndef __cplusplus
-    memcpy(module->header.params, params, StringNumParams);
+    memcpy(module->header.params, params, StringCNumParams);
     #endif
     module->mempool = m;
-    module->header.moduleType = ModuleTypeStringBModule;
+    module->header.moduleType = ModuleTypeStringCModule;
    //can't figure out how to get this module to add itself as a listener of the event emitter... -JS
     tSimpleLivingString3_create (mempool, &module->theString);
     tSimpleLivingString3_init   (m->leaf,
@@ -35,12 +35,12 @@ void tStringBModule_initToPool(void** const s, float* const params, float id, tM
                                  1.0,
                                  1.0,
                                  0);
-    //module->header.setterFunctions[StringEventWatchFlag] =(tSetter) &tStringBModule_onNoteOn;
+    //module->header.setterFunctions[StringEventWatchFlag] =(tSetter) &tStringCModule_onNoteOn;
     //CPPDEREF module->header.params[StringEventWatchFlag] = 1.0f;
 }
 
 
-void tStringBModule_tick(tStringBModule const s)
+void tStringCModule_tick(tStringCModule const s)
 {
     const float input = s->header.inputs[0];
     s->header.inputs[0] = 0.0f;
@@ -50,7 +50,7 @@ void tStringBModule_tick(tStringBModule const s)
 }
 
 
-void tStringBModule_onNoteOn(tStringBModule const s, float velocity)
+void tStringCModule_onNoteOn(tStringCModule const s, float velocity)
 {
     float Vel = velocity;
     if (velocity > 0.0001f)
@@ -63,70 +63,70 @@ void tStringBModule_onNoteOn(tStringBModule const s, float velocity)
         ;
     }
 }
-void tStringBModule_setParameter(tStringBModule const s, StringModelParams param, float input)
+void tStringCModule_setParameter(tStringCModule const s, StringCModuleParams param, float input)
 {
     switch (param)
     {
-        case StringBEventWatchFlag:
+        case StringCEventWatchFlag:
             //CPPDEREF s->header.params[StringEventWatchFlag] = input; // store directly or implement oversample logic
             break;
 
-        case StringBOversample:
+        case StringCOversample:
             //CPPDEREF s->header.params[StringOversample] = input; // store directly or implement oversample logic
             break;
 
 
-        case StringBMIDIPitch:
+        case StringCMIDIPitch:
             s->inputNote = input * 127.0f;
             break;
 
-        case StringBFreq:
+        case StringCFreq:
 
             break;
 
-        case StringBWaveLength:
+        case StringCWaveLength:
             //tSimpleLivingString3_setWaveLength(s->theString, input * 95.f + 5.f);
 
             break;
 
-        case StringBDampFreq:
+        case StringCDampFreq:
             tSimpleLivingString3_setDampFreq(s->theString, mtof(input * 127.0f));
             break;
 
-        case StringBDecay:
+        case StringCDecay:
             tSimpleLivingString3_setDecay(s->theString, input * 400.0f);
             break;
 
-        case StringBTargetLevel:
+        case StringCTargetLevel:
             tSimpleLivingString3_setTargetLev(s->theString, input);
             break;
 
-        case StringBLevelSmooth:
+        case StringCLevelSmooth:
             tSimpleLivingString3_setLevSmoothFactor(s->theString, input);
             break;
 
-        case StringBLevelStrength:
+        case StringCLevelStrength:
             tSimpleLivingString3_setLevStrength(s->theString, input);
             break;
 
-        case StringBPickupPoint:
+        case StringCPickupPoint:
             tSimpleLivingString3_setPickupPoint(s->theString, input);
             break;
 
-        case StringBLevelMode:
+        case StringCLevelMode:
             tSimpleLivingString3_setLevMode(s->theString, (int)input);
             break;
 
-        case StringBRippleGain:
+        case StringCRippleGain:
             s->theString->rippleGain = input * -0.03f;
             s->theString->invOnePlusr = 1.0f / (1.0f + s->theString->rippleGain);
             break;
 
-        case StringBRippleDelay:
+        case StringCRippleDelay:
             s->theString->rippleDelay = input;
             break;
 
-        case StringBPluckPosition:
+        case StringCPluckPosition:
             s->pluckPosition = input;
             // s->theString->pluckPosition = input;
             break;

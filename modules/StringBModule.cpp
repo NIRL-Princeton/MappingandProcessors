@@ -72,7 +72,7 @@ void tStringBModule_onNoteOn(tStringBModule const s, float velocity)
         ;
     }
 }
-void tStringBModule_setParameter(tStringBModule const s, StringModelParams param, float input)
+void tStringBModule_setParameter(tStringBModule const s, StringBModuleParams param, float input)
 {
     switch (param)
     {

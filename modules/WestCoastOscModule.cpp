@@ -42,6 +42,7 @@ void tWCOscModule_setParameter(tWCOscModule osc, WCOscParams param_type, float i
 	        break;
 		case WCOscTimbre:
 			osc->shaperIndex = input;
+	        tNonlinearShaperOscillator_setDistortionIndex(&osc->theOsc, input);
 			break;
 	    case WCOscAmp:
 	        osc->amp = input;
@@ -70,10 +71,29 @@ void tWCOscModule_initToPool(void** const osc, float* const param, float id, tMe
 	if (WCOscModule->mempool->leaf->WCShaperTable == NULL)
     {
    	 tLookupTable_create(&WCOscModule->mempool, &WCOscModule->mempool->leaf->WCShaperTable);
- 	 tLookupTable_init (WCOscModule->mempool->leaf, WCOscModule->mempool->leaf->WCShaperTable, 0.f, 1.0f, 1.f, 2048);
+ 	 tLookupTable_init (WCOscModule->mempool->leaf, WCOscModule->mempool->leaf->WCShaperTable, 0.f, 1.0f, 1.f, 4096);
 	 //create the shaper table
- 	 float theAmps[24] = {1.0f};
- 	 chebyFill(WCOscModule->mempool->leaf->WCShaperTable->tableSize, WCOscModule->mempool->leaf->WCShaperTable->table, 24, theAmps, 1, 0, 1);
+ 	 float theAmps[24];
+	    theAmps[0] = 0.0f;
+	    //theAmps[1] = 1.0f;
+	    for (int i = 1; i < 24; i++)
+        {
+            theAmps[i] = 1.0f;// / (float)(i+1);
+        }
+
+ 	 chebyFill(WCOscModule->mempool->leaf->WCShaperTable->tableSize, WCOscModule->mempool->leaf->WCShaperTable->table, 12, theAmps, 1, 1, 1);
+	    /*
+	    for (int i = 0; i < 64; i++)
+        {
+            float input = (i/63.f) * 2.0f - 1.0f;
+	        WCOscModule->mempool->leaf->WCShaperTable->table[i] = 2.0f * input * input - 1.0f;
+        }
+        */
+    }
+
+    for (int i = 0; i < 64; i++)
+    {
+        WCOscModule->testCheb[i] = WCOscModule->mempool->leaf->WCShaperTable->table[i];
     }
 
     WCOscModule->shaperTable = WCOscModule->mempool->leaf->WCShaperTable;

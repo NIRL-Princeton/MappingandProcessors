@@ -46,6 +46,7 @@ typedef struct _tWCOscModule {
     tLookupTable* shaperTable;
     float sr;
     float invSr;
+    float testCheb[128];
     // int hStepped;
     // int pStepped;
     // int syncMode;

@@ -77,4 +77,6 @@ void tSampleAndHoldModule_onNoteOn(tSampleAndHoldModule const sampHold, float ve
 
 void tSampleAndHoldModule_tick (tSampleAndHoldModule const sampHold);
 
+void tSampleAndHoldModule_setSampleRate (tSampleAndHoldModule const sampHold, float sr);
+
 #endif // ELECTORSYNTH_SAMPLEANDHOLDMODULE_H

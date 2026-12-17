@@ -108,3 +108,8 @@ void tVCAModule_tick (tVCAModule const VCA)
 // Non-modulatable setters
 
 // be sure to set the tables before initing the processor
+void tVCAModule_setSampleRate (tVCAModule const osc, float sr)
+{
+    (void) osc;
+    (void) sr;
+}

@@ -49,5 +49,5 @@ void tStringBModule_setParameter(tStringBModule const s, StringBModuleParams par
 
 void tStringBModule_onNoteOn(tStringBModule const s, float velocity);
 void tStringBModule_onNoteOn(tStringBModule const env, float vel);
-
+void tStringBModule_setSampleRate (tStringBModule const s, float sr);
 #endif //STRINGBMODULE_H

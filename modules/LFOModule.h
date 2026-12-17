@@ -19,6 +19,7 @@ typedef enum {
     LFOShapeParam,
     LFOPhaseParam,
     LFOType,//non modulatable
+    LFOLowOrHighParam,
     LFOSyncNoteOnParam,
     LFONumParams
 } LFOParams;
@@ -28,21 +29,21 @@ typedef enum {
     LFOTypeSawSquare,
     LFOTypeSine,
     LFOTypeTri,
-    LFOTypeSaw,
+    LFOTypeSawUp,
+    LFOTypeSawDown,
     LFOTypeSquare,
     LFONumTypes
 } LFOTypes;
 
 typedef struct _tLFOModule {
     ModuleHeader header;
-
     tSineTriLFO sineTriLFO;
     tSawSquareLFO sawSquareLFO;
     tCycle sineLFO;
     tTriLFO triLFO;
     tIntPhasor sawLFO;
     tSquareLFO squareLFO;
-
+    float lowOrHigh;
     uint32_t lfo_type;
 
     //tSetter setterFunctions[MAX_NUM_PARAMS]; // Array containing setter functions

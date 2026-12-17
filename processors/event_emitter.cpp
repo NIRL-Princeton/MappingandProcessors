@@ -8,7 +8,10 @@
 #include "SimpleEnvModule.h"
 #include "ADEnvModule.h"
 #include "SimpleOscModule.h"
+#include "OscHQModule.h"
 #include "StringModule.h"
+#include "StringBModule.h"
+#include "StringCModule.h"
 #include "defs.h"
 
 void callNoteOn(ModuleHeader* const module,  float velocity)
@@ -27,6 +30,9 @@ void callNoteOn(ModuleHeader* const module,  float velocity)
                 tOscModule_onNoteOn((tOscModule)module, velocity);
                 break;
             }
+            case ModuleTypeOscHQModule:
+                tOscHQModule_onNoteOn((tOscHQModule)module, velocity);
+                break;
             case ModuleTypeLFOModule:
             {
                 // tLFOModule* lfo = (tLFOModule*)module;
@@ -57,6 +63,12 @@ void callNoteOn(ModuleHeader* const module,  float velocity)
                  tStringModule_onNoteOn((tStringModule)module, velocity);
                 break;
             }
+            case ModuleTypeStringBModule:
+                tStringBModule_onNoteOn((tStringBModule)module, velocity);
+                break;
+            case ModuleTypeStringCModule:
+                tStringCModule_onNoteOn((tStringCModule)module, velocity);
+                break;
             case ModuleTypeVCAModule:
             {
                 // tVCAModule* vca = (tVCAModule*)module;

@@ -8,7 +8,10 @@
 #include "FilterModule.h"
 #include "LFOModule.h"
 #include "SimpleOscModule.h"
+#include "OscHQModule.h"
 #include "StringModule.h"
+#include "StringBModule.h"
+#include "StringCModule.h"
 #include "VCAModule.h"
 #include "SoftClipModule.h"
 #include "DelayModule.h"
@@ -20,6 +23,14 @@
 #include "SimpleEnvModule.h"
 #include "ADEnvModule.h"
 #include "ControlModule.h"
+#include "MIDIPitchControlModule.h"
+#include "WestCoastOscModule.h"
+#include "WestCoast2Module.h"
+#include "TubeDistortionModule.h"
+#include "TubeDistortion2Module.h"
+#include "WavefolderModule.h"
+#include "NonlinearShaperModule.h"
+
 typedef void (*createModuleFunc)(void** const module, float* const params, float id, LEAF* const leaf);
 
 #include "defs.h"

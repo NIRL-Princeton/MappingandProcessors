@@ -160,7 +160,7 @@ void tStringModule_setParameter(tStringModule const s, StringModuleParams param,
             break;
 
         case StringFreqOffset:
-            s->freqOffset = (input - 0.5f) * 2000.0f;
+            s->freqOffset = (input * 4000.0f) - 2000.0f;
             break;
 
         case StringOctave:
@@ -220,4 +220,16 @@ void tStringModule_setSlidePosition(tStringModule const s, float input)
     tExpSmooth_setDest(&s->barMovementSmoother, input);
 
 
+}
+
+void tStringModule_setSampleRate (tStringModule const s, float sr)
+{
+    tSimpleLivingString3_setSampleRate (s->theString, sr);
+
+    tExpSmooth_setSampleRate(&s->barSlideSmoother, sr);
+    tExpSmooth_setSampleRate(&s->barMovementSmoother, sr);
+    //tEnvelopeFollower_setSampleRate(&s->barNoiseSmoother, sr);
+    //tNoise_setSampleRate(&s->noise, sr);
+    tVZFilter_setSampleRate(&s->noiseFilter, sr);
+    //tPickupNonLinearity_setSampleRate(&s->pu, sr);
 }

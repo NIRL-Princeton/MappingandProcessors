@@ -32,9 +32,7 @@ void tOscModule_setParameter(tOscModule const osc, OscParams param_type,float in
 	    case OscHarmonic:
 	    {
 	        input = (input - .5f) * 30.f;
-	        if (osc->hStepped) {
-	            input = roundf(input);
-	        }
+	        input = roundf(input);
 	        if (input >= 0.0f) {
 	            osc->harmonicMultiplier = (input + 1.0f);
 	        } else {
@@ -45,9 +43,9 @@ void tOscModule_setParameter(tOscModule const osc, OscParams param_type,float in
 	    case OscPitchOffset:
 	    {
 	        input = (input - .5f) * 24.f;
-	        if (osc->pStepped) {
-	            input = roundf(input);
-	        }
+
+	        input = roundf(input);
+
 	        osc->pitchOffset = input;
 	        break;
 	    }
@@ -330,11 +328,6 @@ void tOscModule_setOctave (tOscModule const osc, float const oct)
 	 //osc->octaveOffset = (roundf(((oct - 0.5f) * 6.0f))) * 12.0f;
 }
 
-// Non-modulatable setters
-// void tOscModule_setMTOFTableLocation (tOscModule const osc, float* const tableAddress)
-// {
-//     //osc->mtofTable = tableAddress;
-// }
 
 void tOscModule_onNoteOn (tOscModule const osc, float vel)
 {
@@ -346,4 +339,18 @@ void tOscModule_onNoteOn (tOscModule const osc, float vel)
         //osc->shapeSmoother.curr = osc->shapeSmoother.dest;
         //osc->oscShape = osc->shapeSmoother.dest;
     }
+}
+
+void tOscModule_setSampleRate (tOscModule const osc, float sr)
+{
+    osc->sr = sr;
+    osc->invSr = 1.f / sr;
+
+    tRamp_setSampleRate(&osc->pitchSmooth, sr);
+    tPBSawSquare_setSampleRate   (&osc->sawSquareOsc, sr);
+    tPBSineTriangle_setSampleRate   (&osc->sineTriangleOsc, sr);
+    tPBSaw_setSampleRate   (&osc->sawOsc, sr);
+    tPBPulse_setSampleRate   (&osc->squareOsc, sr);
+    tCycle_setSampleRate   (&osc->sineOsc, sr);
+    tPBTriangle_setSampleRate   (&osc->triOsc, sr);
 }

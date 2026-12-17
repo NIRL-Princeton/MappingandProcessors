@@ -37,6 +37,16 @@ namespace leaf
         (createModuleFunc) tSimpleEnvModule_init,
         (createModuleFunc) tADEnvModule_init,
         (createModuleFunc) tControlModule_init,
+        (createModuleFunc) tWCOscModule_init,
+        (createModuleFunc) tWCOsc2Module_init,
+        (createModuleFunc) tTubeDistortionModule_init,
+        (createModuleFunc) tWavefolderModule_init,
+        (createModuleFunc) tNonlinearShaperModule_init,
+        (createModuleFunc) tTubeDistortion2Module_init,
+        (createModuleFunc) tStringBModule_init,
+        (createModuleFunc) tStringCModule_init,
+        (createModuleFunc) tMIDIPitchControlModule_init,
+        (createModuleFunc) tOscHQModule_init,
     };
 //
 //void createProcessor(float *params, tProcessor* proc,LEAF* leaf)

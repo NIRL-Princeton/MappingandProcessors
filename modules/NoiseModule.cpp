@@ -186,3 +186,10 @@ void tNoiseModule_tick (tNoiseModule const noise)
 //     return ((tableAddress[inDBIndex] * (1.0f - alpha)) + (tableAddress[inDBIndexPlusOne] * alpha));
 // }
 
+void tNoiseModule_setSampleRate (tNoiseModule const noise, float sr)
+{
+    tRamp_setSampleRate(&noise->pitchSmoother, sr);
+    //tNoise_setSampleRate(&noise->theNoise, sr);
+    tTiltFilter_setSampleRate(&noise->theTilter, sr);
+    tVZFilterBell_setSampleRate(&noise->theBellter, sr);
+}

@@ -100,14 +100,12 @@ void tOscModule_tick (tOscModule const osc);
 
 
 // Non-modulatable setters
-void tOscModule_setMTOFTableLocation (tOscModule const osc, float* tableAddress);
-void tOscModule_setSampleRate (tOscModule const osc, float sr);
 void tOscModule_setType (tOscModule const osc, int type);
 void tOscModule_setShape (tOscModule const osc, float shape);
 void tOscModule_setGlideOrigin (tOscModule const osc, float originNote);
 void tOscModule_setGain (tOscModule const osc, float inputGain);
 void tOscModule_onNoteOn (tOscModule const osc, float vel);
-
+void tOscModule_setSampleRate (tOscModule const osc, float sr);
 
 
 #endif //SIMPLEOSCMODULE_H

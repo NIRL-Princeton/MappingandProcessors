@@ -2,6 +2,7 @@
 // Created by Davis Polito on 4/29/25.
 //
 #include "StringBModule.h"
+#include <string.h>
 
 
 void tStringBModule_init(void** const module, float* params, float id, LEAF* const leaf)
@@ -12,20 +13,24 @@ void tStringBModule_init(void** const module, float* params, float id, LEAF* con
 void tStringBModule_free(void** const mod)
 {
     _tStringBModule* module =(tStringBModule )(*mod);
+    tSimpleLivingString3_free(&module->theString);
     mpool_free((char*)module, module->mempool);
 }
 void tStringBModule_initToPool(void** const s, float* const params, float id, tMempool** const mempool)
 {
     tMempool* m = *mempool;
     _tStringBModule* module = (_tStringBModule *)(*s = (_tStringBModule*) mpool_alloc(sizeof(_tStringBModule), m));
-    #ifndef __cplusplus
+#ifndef __cplusplus
     for (int i = 0; i < StringBNumParams; i++)
     {
         module->header.params[i] = params[i];
     }
-    #endif
+#endif
     module->mempool = m;
+    module->header.uniqueID = id;
     module->header.moduleType = ModuleTypeStringBModule;
+    module->inputNote = 40.0f;
+    module->pluckPosition = 0.8f;
    //can't figure out how to get this module to add itself as a listener of the event emitter... -JS
     tSimpleLivingString3_create (mempool, &module->theString);
     tSimpleLivingString3_init   (m->leaf,
@@ -38,12 +43,12 @@ void tStringBModule_initToPool(void** const s, float* const params, float id, tM
                                  0.01f,
                                  0.01f,
                                  0);
-    #ifndef __cplusplus
+#ifndef __cplusplus
     for (int i = 0; i < StringBNumParams; i++)
     {
-        tStringBModule_setParameter(module, i, module->header.params[i]);
+        tStringBModule_setParameter(module, (StringBModuleParams)i, module->header.params[i]);
     }
-    #endif
+#endif
     //module->header.setterFunctions[StringEventWatchFlag] =(tSetter) &tStringBModule_onNoteOn;
     //CPPDEREF module->header.params[StringEventWatchFlag] = 1.0f;
 }
@@ -144,4 +149,11 @@ void tStringBModule_setParameter(tStringBModule const s, StringBModuleParams par
             // unknown param, do nothing
             break;
     }
+}
+
+
+
+void tStringBModule_setSampleRate (tStringBModule const s, float sr)
+{
+    tSimpleLivingString3_setSampleRate (s->theString, sr);
 }

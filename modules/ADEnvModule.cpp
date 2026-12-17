@@ -50,7 +50,7 @@ void tADEnvModule_onNoteOn (tADEnvModule const env, float velocity)
 
 void tADEnvModule_setSampleRate (tADEnvModule const env, float sr)
 {
-
+    tADSRT_setSampleRate (&env->theEnv, sr);
 }
 
 void tADEnvModule_setParameter (tADEnvModule const env, int parameter_id, float input)

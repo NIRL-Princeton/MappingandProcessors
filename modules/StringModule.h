@@ -62,5 +62,5 @@ void tStringModule_setParameter(tStringModule const s, StringModuleParams param,
 void tStringModule_setSlidePosition(tStringModule const s, float input);
 void tStringModule_onNoteOn(tStringModule const s, float velocity);
 void tStringModule_onNoteOn(tStringModule const env, float vel);
-
+void tStringModule_setSampleRate (tStringModule const s, float sr);
 #endif //STRINGMODULE_H

@@ -62,3 +62,8 @@ void tSimpNoiseModule_tick (tSimpNoiseModule const simpNoise)
     simpNoise->header.inputs[0] = 0.0f;
     simpNoise->header.outputs[0] = tNoise_tick(&simpNoise->theSimpNoise) * simpNoise->amp;
 }
+
+void tSimpNoiseModule_setSampleRate (tSimpNoiseModule const simpNoise, float sr)
+{
+    //tNoise_setSampleRate(&simpNoise->theSimpNoise, sr);
+}

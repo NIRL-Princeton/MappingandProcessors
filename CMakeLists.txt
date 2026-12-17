@@ -19,10 +19,13 @@ add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/LEAF/)
 add_library(procUtils
         modules/EnvModule.cpp
         modules/SimpleOscModule.cpp
+        modules/OscHQModule.cpp
         modules/FilterModule.cpp
         modules/LFOModule.cpp
         modules/VCAModule.cpp
         modules/StringModule.cpp
+        modules/StringBModule.cpp
+        modules/StringCModule.cpp
         processors/mapping.cpp
         processors/sysex_chunks.cpp
         processors/midi_sysex.cpp
@@ -38,8 +41,13 @@ add_library(procUtils
         modules/SimpleEnvModule.cpp
         modules/ADEnvModule.cpp
         modules/ControlModule.cpp
-        modules/ControlModule.c
-        modules/ControlModule.h
+        modules/MIDIPitchControlModule.cpp
+        modules/WestCoastOscModule.cpp
+        modules/WestCoast2Module.cpp
+        modules/TubeDistortionModule.cpp
+        modules/TubeDistortion2Module.cpp
+        modules/WavefolderModule.cpp
+        modules/NonlinearShaperModule.cpp
 )
 
 # Include directories for procUtils

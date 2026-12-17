@@ -8,10 +8,13 @@
 #include "sysex_chunks.h"
 #include "leaf.h"
 #include "SimpleOscModule.h"
+#include "OscHQModule.h"
 #include "VCAModule.h"
 #include "EnvModule.h"
 #include "FilterModule.h"
 #include "StringModule.h"
+#include "StringBModule.h"
+#include "StringCModule.h"
 #include "LFOModule.h"
 #include "SoftClipModule.h"
 #include "DelayModule.h"
@@ -23,6 +26,13 @@
 #include "SimpleEnvModule.h"
 #include "ADEnvModule.h"
 #include "ControlModule.h"
+#include "MIDIPitchControlModule.h"
+#include "WestCoastOscModule.h"
+#include "WestCoast2Module.h"
+#include "TubeDistortionModule.h"
+#include "TubeDistortion2Module.h"
+#include "WavefolderModule.h"
+#include "NonlinearShaperModule.h"
 // Process mapping function
 #ifdef __cplusplus
 namespace leaf
@@ -53,6 +63,11 @@ void tMapping_setParameter(void* module, int paramID, float value) {
             tOscModule_setParameter((tOscModule) module,(OscParams) paramID, value);
             break;
 
+        case ModuleTypeOscHQModule:
+            tOscHQModule_setParameter((tOscHQModule) module,
+                                            (OscHQParamID) paramID, value);
+            break;
+
         case ModuleTypeLFOModule:
             tLFOModule_setParameter((tLFOModule) module, (LFOParams)paramID, value);
             break;
@@ -69,8 +84,32 @@ void tMapping_setParameter(void* module, int paramID, float value) {
             tStringModule_setParameter((tStringModule) module, (StringModuleParams) paramID, value);
             break;
 
+        case ModuleTypeStringBModule:
+            tStringBModule_setParameter((tStringBModule) module, (StringBModuleParams) paramID, value);
+            break;
+
+        case ModuleTypeStringCModule:
+            tStringCModule_setParameter((tStringCModule) module, (StringCModuleParams) paramID, value);
+            break;
+
         case ModuleTypeSoftClipModule:
             tSoftClipModule_setParameter((tSoftClipModule) module, (SoftClipModuleParams) paramID, value);
+            break;
+
+        case ModuleTypeTubeDistortionModule:
+            tTubeDistortionModule_setParameter((tTubeDistortionModule) module, paramID, value);
+            break;
+
+        case ModuleTypeTubeDistortion2Module:
+            tTubeDistortion2Module_setParameter((tTubeDistortion2Module) module, paramID, value);
+            break;
+
+        case ModuleTypeWavefolderModule:
+            tWavefolderModule_setParameter((tWavefolderModule) module, paramID, value);
+            break;
+
+        case ModuleTypeNonlinearShaperModule:
+            tNonlinearShaperModule_setParameter((tNonlinearShaperModule) module, paramID, value);
             break;
 
         case ModuleTypeDelayModule:
@@ -111,6 +150,18 @@ void tMapping_setParameter(void* module, int paramID, float value) {
 
         case ModuleTypeControlModule:
             tControlModule_setParameter ((tControlModule) module, (ControlParams) paramID, value);
+            break;
+
+        case ModuleTypeMIDIPitchControlModule:
+            tMIDIPitchControlModule_setParameter((tMIDIPitchControlModule) module, paramID, value);
+            break;
+
+        case ModuleTypeWCOscModule:
+            tWCOscModule_setParameter ((tWCOscModule) module, (WCOscParams) paramID, value);
+            break;
+
+        case ModuleTypeWCOsc2Module:
+            tWCOsc2Module_setParameter ((tWCOsc2Module) module, (WCOsc2Params) paramID, value);
             break;
 
         default:

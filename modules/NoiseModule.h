@@ -82,6 +82,8 @@ void tNoiseModule_setPeakFreq(tNoiseModule const noise, float inputFreq);
 void tNoiseModule_setSampleRate (tNoiseModule const noise, float sr);
 void tNoiseModule_setGlideOrigin (tNoiseModule const noise, float originNote);
 void tNoiseModule_setInputNote (tNoiseModule const noise, float inputNote);
+
+
 // void tNoiseModule_setMTOFTableLocation (tNoiseModule const noise, float* tableAddress);
 // void tNoiseModule_setDBtoATableLocation (tNoiseModule const noise, float* tableAddress, uint32_t tableSize);
 // float dbToATableLookupFunctionNos(float const in, float const sizeMinusOne, float* const tableAddress);

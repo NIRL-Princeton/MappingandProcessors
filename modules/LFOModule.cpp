@@ -37,13 +37,7 @@ void tLFOModule_initToPool(void** const lfo, float* const params, float id, tMem
 
     LFOModule->counter = 0;
 
-    //tSlopeRamp_create(mempool, &LFOModule->shapeSmoother);
-    tSlopeRamp_init(m->leaf, &LFOModule->shapeSmoother, SMOOTH_SLOPE_MULTIPLIER, 0.f);
-    // LFOModule->setterFunctions[LFOEventWatchFlag] = (tSetter)(&tLFOModule_blankFunction);
-    // LFOModule->setterFunctions[LFOType] = (tSetter)(&tLFOModule_blankFunction);
-    // LFOModule->setterFunctions[LFORateParam] = (tSetter)(&tLFOModule_setRate);
-
-
+    LFOModule->lowOrHigh = 1.0f;
     //tSineTriLFO_create  (mempool, &LFOModule->sineTriLFO);
     tSineTriLFO_init    (m->leaf, &LFOModule->sineTriLFO);
     //tSawSquareLFO_create(mempool, &LFOModule->sawSquareLFO);
@@ -72,51 +66,33 @@ void tLFOModule_free(void** const lfo)
 {
     _tLFOModule* LFOModule = (_tLFOModule*)(*lfo);
 
-    // tSineTriLFO_free    (&LFOModule->sineTriLFO);
-    // tSawSquareLFO_free  (&LFOModule->sawSquareLFO);
-    // tCycle_free         (&LFOModule->sineLFO);
-    // tTriLFO_free        (&LFOModule->triLFO);
-    // tIntPhasor_free     (&LFOModule->sawLFO);
-    // tSquareLFO_free     (&LFOModule->squareLFO);
-    // tSlopeRamp_free     (&LFOModule->shapeSmoother);
-
     mpool_free((char*)LFOModule, LFOModule->mempool);
 }
 //tick function
 void tLFOModule_tick (tLFOModule const lfo)
 {
-    //const float input = noise->header.summedInput + buffer[0];
     lfo->header.inputs[0] = 0.0f;
-
-    lfo->shape = tSlopeRamp_tick(&lfo->shapeSmoother);
-
     switch (lfo->lfo_type)
     {
         case(LFOTypeSineTri):
-            tSineTriLFO_setShape(&lfo->sineTriLFO, lfo->shape);
-
             lfo->header.outputs[0] =tSineTriLFO_tick(&lfo->sineTriLFO);
             break;
         case(LFOTypeSawSquare):
-            tSawSquareLFO_setShape(&lfo->sawSquareLFO, lfo->shape);
-
             lfo->header.outputs[0] = tSawSquareLFO_tick(&lfo->sawSquareLFO);
             break;
         case(LFOTypeSine):
-
             lfo->header.outputs[0] = tCycle_tick(&lfo->sineLFO);
             break;
         case(LFOTypeTri):
-
             lfo->header.outputs[0] = tTriLFO_tick(&lfo->triLFO);
             break;
-        case(LFOTypeSaw):
-
-            lfo->header.outputs[0] = tIntPhasor_tick(&lfo->sawLFO);
+        case(LFOTypeSawUp):
+            lfo->header.outputs[0] = tIntPhasor_tick(&lfo->sawLFO) * 2.0f - 1.0f;
+            break;
+        case(LFOTypeSawDown):
+            lfo->header.outputs[0] = (1.0f - tIntPhasor_tick(&lfo->sawLFO)) * 2.0f - 1.0f;
             break;
         case(LFOTypeSquare):
-            tSquareLFO_setPulseWidth(&lfo->squareLFO, lfo->shape);
-
             lfo->header.outputs[0] = tSquareLFO_tick(&lfo->squareLFO);
             break;
         default:
@@ -180,7 +156,10 @@ void tLFOModule_setRate (tLFOModule const lfo, float rate)
         case(LFOTypeTri):
             tTriLFO_setFreq(&lfo->triLFO, rate);
             break;
-        case(LFOTypeSaw):
+        case(LFOTypeSawUp):
+            tIntPhasor_setFreq(&lfo->sawLFO, rate);
+            break;
+        case(LFOTypeSawDown):
             tIntPhasor_setFreq(&lfo->sawLFO, rate);
             break;
         case(LFOTypeSquare):
@@ -194,8 +173,6 @@ void tLFOModule_setRate (tLFOModule const lfo, float rate)
 
 void tLFOModule_setShape(tLFOModule const lfo, float shape)
 {
-    tSlopeRamp_setDest(&lfo->shapeSmoother, shape);
-
     switch (lfo->lfo_type)
     {
         case(LFOTypeSineTri):
@@ -230,7 +207,10 @@ void tLFOModule_setPhase (tLFOModule const lfo, float phase)
         case(LFOTypeTri):
             tTriLFO_setPhase(&lfo->triLFO, phase);
             break;
-        case(LFOTypeSaw):
+        case(LFOTypeSawUp):
+            tIntPhasor_setPhase(&lfo->sawLFO, phase);
+            break;
+        case(LFOTypeSawDown):
             tIntPhasor_setPhase(&lfo->sawLFO, phase);
             break;
         case(LFOTypeSquare):
@@ -242,12 +222,7 @@ void tLFOModule_setPhase (tLFOModule const lfo, float phase)
 
 }
 
-// Non-modulatable setters
-//void tLFOModule_setRateTableLocationAndSize (tLFOModule const lfo, float* tableAddress, uint32_t size)
-//{
-//    lfo->rateTable = tableAddress;
-//    lfo->rateTableSize = size-1;
-//}
+
 
 void tLFOModule_setSampleRate (tLFOModule const lfo, float sr)
 {
@@ -276,25 +251,41 @@ void tLFOModule_setParameter(tLFOModule const lfo, int parameter_id, float input
 
         case LFOType:
         {
-            tLFOModule_setType(lfo, (int)roundf(5.4f * input));
+            tLFOModule_setType(lfo, (int)roundf(6.4f * input));
             break;
         }
 
         case LFORateParam:
         {
             lfo->inputRate = input;
-            tLFOModule_setRate (lfo, lfo->table->table[(int)roundf(input * 2047)] * 200.f);
+            tLFOModule_setRate (lfo, lfo->table->table[(int)roundf(input * 2047)] * lfo->lowOrHigh);
             //printf("%f\n", tempRate);
             break;
         }
 
         case LFOShapeParam:
-            tSlopeRamp_setDest(&lfo->shapeSmoother, input);
-            //printf("Always?!?!?\n");
+            tLFOModule_setShape(lfo, input);
             break;
 
         case LFOPhaseParam:
             lfo->phase = input;
+            switch (lfo->syncNoteOn)
+            {
+                case 0:
+                    tLFOModule_setPhase(lfo, input);
+                    break;
+                case 1:
+                    break;
+                default:
+                    break;
+            }
+            //tLFOModule_setPhase (lfo, input);
+            //printf("Normal param!!!\n");
+            break;
+
+        case LFOLowOrHighParam:
+            lfo->lowOrHigh = ((roundf(input) * 199.0f) + 1.0f);
+            tLFOModule_setRate (lfo, lfo->table->table[(int)roundf(lfo->inputRate * 2047)] * lfo->lowOrHigh);
             //tLFOModule_setPhase (lfo, input);
             //printf("Normal param!!!\n");
             break;

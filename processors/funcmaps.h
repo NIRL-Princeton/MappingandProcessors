@@ -8,6 +8,7 @@
 #include "FilterModule.h"
 #include "LFOModule.h"
 #include "SimpleOscModule.h"
+#include "OscHQModule.h"
 #include "StringModule.h"
 #include "StringBModule.h"
 #include "StringCModule.h"

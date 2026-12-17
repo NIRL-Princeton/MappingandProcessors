@@ -19,6 +19,7 @@ add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/LEAF/)
 add_library(procUtils
         modules/EnvModule.cpp
         modules/SimpleOscModule.cpp
+        modules/OscHQModule.cpp
         modules/FilterModule.cpp
         modules/LFOModule.cpp
         modules/VCAModule.cpp

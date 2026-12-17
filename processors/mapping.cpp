@@ -8,6 +8,7 @@
 #include "sysex_chunks.h"
 #include "leaf.h"
 #include "SimpleOscModule.h"
+#include "OscHQModule.h"
 #include "VCAModule.h"
 #include "EnvModule.h"
 #include "FilterModule.h"
@@ -60,6 +61,11 @@ void tMapping_setParameter(void* module, int paramID, float value) {
     {
         case ModuleTypeOscModule:
             tOscModule_setParameter((tOscModule) module,(OscParams) paramID, value);
+            break;
+
+        case ModuleTypeOscHQModule:
+            tOscHQModule_setParameter((tOscHQModule) module,
+                                            (OscHQParamID) paramID, value);
             break;
 
         case ModuleTypeLFOModule:

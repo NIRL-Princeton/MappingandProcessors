@@ -283,7 +283,7 @@ void tLFOModule_setParameter(tLFOModule const lfo, int parameter_id, float input
         case LFORateParam:
         {
             lfo->inputRate = input;
-            tLFOModule_setRate (lfo, lfo->table->table[(int)roundf(input * 2047)]);
+            tLFOModule_setRate (lfo, lfo->table->table[(int)roundf(input * 2047)] * 200.f);
             //printf("%f\n", tempRate);
             break;
         }

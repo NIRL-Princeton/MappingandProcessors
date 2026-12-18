@@ -22,8 +22,8 @@
 typedef enum {
     CompressorBEventWatchFlag,
     CompressorBInputGain,
-    CompressorBOffset,
-    CompressorBShape,
+    CompressorBIntensity,
+    CompressorBSpeed,
     CompressorBOutputGain,
     CompressorBMix,
     CompressorBNumParams
@@ -33,15 +33,12 @@ typedef enum {
 
 typedef struct _tCompressorBModule {
     ModuleHeader header;
-    float shapeDivider;
+    tCompressorVariMu compressor;
     float inputGain;
     float outputGain;
-    float offset;
-    float mix;
-    tHighpass highpass;
-
+    float wet;
+    float dry;
     tLookupTable* gainAmpTable;
-
     tMempool* mempool;
 } _tCompressorBModule;
 

@@ -22,33 +22,12 @@ void tCompressorBModule_free(void** const c)
 //tick function
 void tCompressorBModule_tick (tCompressorBModule const c)
 {
-
-
     const float input = c->header.inputs[0];
     c->header.inputs[0] = 0.0f;
-
     float sample = input;
-
-
-    sample = sample * 5.0f * c->inputGain;
-    sample = sample + c->offset;
-
-    sample = tanhf(sample);
-
-    /*
-    if (sample <= -1.0f)
-    {
-        sample = -1.0f;
-    } else if (sample >= 1.0f)
-    {
-        sample = 1.0f;
-    }
-    {
-        sample = 1.5f * (sample) - (((sample * sample * sample))* 0.3333333f);
-        sample = sample * c->shapeDivider;
-    }
-*/
-    sample = (tHighpass_tick(&c->highpass, sample) * c->outputGain * c->mix) + (input * (1.0f-c->mix));
+    sample = sample * c->inputGain;
+    sample = tCompressorVariMu_tick(&c->compressor, sample);
+    sample = (sample * c->outputGain * c->wet) + (input * c->dry);
     c->header.outputs[0] = sample;
 
 }
@@ -72,18 +51,15 @@ void tCompressorBModule_setParameter(tCompressorBModule const  c, int parameter_
             break;
         }
 
-        case CompressorBOffset:
+        case CompressorBIntensity:
         {
-            //c->offset = input;
-            c->offset = input * 2.0f - 1.0f;
+            tCompressorVariMu_setIntensity(&c->compressor, input);
             break;
         }
 
-        case CompressorBShape:
+        case CompressorBSpeed:
         {
-            float shape = (input * .99f) + 0.01f;
-            //c->shapeDivider = 1.0f / (shape - ((shape*shape*shape) * 0.3333333f));
-            c->shapeDivider =  1.0f / (shape - ((shape*shape*shape) * 0.3333333f));
+            tCompressorVariMu_setSpeed(&c->compressor, input);
             break;
         }
         case CompressorBOutputGain:
@@ -92,7 +68,8 @@ void tCompressorBModule_setParameter(tCompressorBModule const  c, int parameter_
             break;
         }
         case CompressorBMix:
-            c->mix = input;
+            c->wet = input;
+            c->dry = 1.0f - input;
             break;
         default:
             break;
@@ -111,12 +88,11 @@ void tCompressorBModule_initToPool(void** const c, float* const params, float id
 #endif
 
     CompressorBModule->mempool = m;
-    tHighpass_init   (CompressorBModule->mempool->leaf, &CompressorBModule->highpass, 20.0f);
-    CompressorBModule->mempool = m;
+    tCompressorVariMu_init(CompressorBModule->mempool->leaf, &CompressorBModule->compressor);
     CompressorBModule->inputGain = 1.0f;
     CompressorBModule->outputGain = 1.0f;
-    CompressorBModule->offset = 0.0f;
-    CompressorBModule->shapeDivider = 1.0f;
+    CompressorBModule->wet = 1.0f;
+    CompressorBModule->dry = 0.0f;
 
     CompressorBModule->header.uniqueID = id;
 
@@ -140,5 +116,5 @@ void tCompressorBModule_initToPool(void** const c, float* const params, float id
 
 void tCompressorBModule_setSampleRate(tCompressorBModule const c, float sr)
 {
-    ;
+    tCompressorVariMu_setSampleRate(&c->compressor, sr);
 }

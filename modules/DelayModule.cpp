@@ -51,7 +51,7 @@ void tDelayModule_initToPool(void** const delay, float* const params, float id, 
     DelayModule->sr = m->leaf->sampleRate;
 
     tTapeDelay_create(mempool,&DelayModule->theDelay);
-    tTapeDelay_init(m->leaf,DelayModule->theDelay,2000, 30000);
+    tTapeDelay_init(m->leaf,DelayModule->theDelay,2000, 20000);
     tSVF_init(m->leaf,&DelayModule->lp, SVFTypeLowpass, 16000.f, .7f);
     tSVF_init(m->leaf,&DelayModule->hp, SVFTypeHighpass, 20.f, .7f);
     tHighpass_init(m->leaf,&DelayModule->shaperHp, 20.0f);

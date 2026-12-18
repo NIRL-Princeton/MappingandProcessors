@@ -79,7 +79,7 @@ void tWCOsc2Module_initToPool(void** const osc, float* const param, float id, tM
             theAmps[i] = 1.0f;
         }
         chebyFill(module->mempool->leaf->WCShaperTableO->tableSize,
-                  module->mempool->leaf->WCShaperTableO->table, 21, theAmps, 1, 1, 1);
+                  module->mempool->leaf->WCShaperTableO->table, 12, theAmps, 1, 1, 1);
     }
 
     if (module->mempool->leaf->WCShaperTableE == NULL) {
@@ -93,7 +93,7 @@ void tWCOsc2Module_initToPool(void** const osc, float* const param, float id, tM
             theAmps[i] = 1.0f;
         }
         chebyFill(module->mempool->leaf->WCShaperTableE->tableSize,
-                  module->mempool->leaf->WCShaperTableE->table, 21, theAmps, 1, 1, 1);
+                  module->mempool->leaf->WCShaperTableE->table, 12, theAmps, 1, 1, 1);
     }
 
     module->shaperTableO = module->mempool->leaf->WCShaperTableO;

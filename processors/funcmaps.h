@@ -14,6 +14,8 @@
 #include "StringCModule.h"
 #include "VCAModule.h"
 #include "SoftClipModule.h"
+#include "CompressorAModule.h"
+#include "CompressorBModule.h"
 #include "DelayModule.h"
 #include "NoiseModule.h"
 #include "SimpleNoiseModule.h"

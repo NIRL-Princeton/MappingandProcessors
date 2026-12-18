@@ -47,6 +47,8 @@ namespace leaf
         (createModuleFunc) tStringCModule_init,
         (createModuleFunc) tMIDIPitchControlModule_init,
         (createModuleFunc) tOscHQModule_init,
+        (createModuleFunc) tCompressorAModule_init,
+        (createModuleFunc) tCompressorBModule_init,
     };
 //
 //void createProcessor(float *params, tProcessor* proc,LEAF* leaf)

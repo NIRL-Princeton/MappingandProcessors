@@ -32,6 +32,8 @@ add_library(procUtils
         processors/funcmaps.cpp
         processors/event_emitter.cpp
         modules/SoftClipModule.cpp
+        modules/CompressorAModule.cpp
+        modules/CompressorBModule.cpp
         modules/DelayModule.cpp
         modules/NoiseModule.cpp
         modules/SimpleNoiseModule.cpp

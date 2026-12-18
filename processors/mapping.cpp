@@ -17,6 +17,8 @@
 #include "StringCModule.h"
 #include "LFOModule.h"
 #include "SoftClipModule.h"
+#include "CompressorAModule.h"
+#include "CompressorBModule.h"
 #include "DelayModule.h"
 #include "NoiseModule.h"
 #include "SimpleNoiseModule.h"
@@ -94,6 +96,14 @@ void tMapping_setParameter(void* module, int paramID, float value) {
 
         case ModuleTypeSoftClipModule:
             tSoftClipModule_setParameter((tSoftClipModule) module, (SoftClipModuleParams) paramID, value);
+            break;
+
+        case ModuleTypeCompressorAModule:
+            tCompressorAModule_setParameter((tCompressorAModule) module, paramID, value);
+            break;
+
+        case ModuleTypeCompressorBModule:
+            tCompressorBModule_setParameter((tCompressorBModule) module, paramID, value);
             break;
 
         case ModuleTypeTubeDistortionModule:

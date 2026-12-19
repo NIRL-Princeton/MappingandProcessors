@@ -49,6 +49,11 @@ namespace leaf
         (createModuleFunc) tOscHQModule_init,
         (createModuleFunc) tCompressorAModule_init,
         (createModuleFunc) tCompressorBModule_init,
+        (createModuleFunc) tDelayDigitalModule_init,
+        (createModuleFunc) tDCBlockerModule_init,
+        (createModuleFunc) tMackieModule_init,
+        (createModuleFunc) tBitCrushModule_init,
+        (createModuleFunc) tShaperPolyModule_init,
     };
 //
 //void createProcessor(float *params, tProcessor* proc,LEAF* leaf)

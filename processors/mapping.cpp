@@ -17,9 +17,14 @@
 #include "StringCModule.h"
 #include "LFOModule.h"
 #include "SoftClipModule.h"
+#include "DCBlockerModule.h"
+#include "MackieModule.h"
+#include "BitCrushModule.h"
+#include "ShaperPolyModule.h"
 #include "CompressorAModule.h"
 #include "CompressorBModule.h"
 #include "DelayModule.h"
+#include "DelayDigitalModule.h"
 #include "NoiseModule.h"
 #include "SimpleNoiseModule.h"
 #include "PerlinNoiseModule.h"
@@ -98,6 +103,22 @@ void tMapping_setParameter(void* module, int paramID, float value) {
             tSoftClipModule_setParameter((tSoftClipModule) module, (SoftClipModuleParams) paramID, value);
             break;
 
+        case ModuleTypeDCBlockerModule:
+            tDCBlockerModule_setParameter((tDCBlockerModule) module, paramID, value);
+            break;
+
+        case ModuleTypeMackieModule:
+            tMackieModule_setParameter((tMackieModule) module, paramID, value);
+            break;
+
+        case ModuleTypeBitCrushModule:
+            tBitCrushModule_setParameter((tBitCrushModule) module, paramID, value);
+            break;
+
+        case ModuleTypeShaperPolyModule:
+            tShaperPolyModule_setParameter((tShaperPolyModule) module, paramID, value);
+            break;
+
         case ModuleTypeCompressorAModule:
             tCompressorAModule_setParameter((tCompressorAModule) module, paramID, value);
             break;
@@ -124,6 +145,10 @@ void tMapping_setParameter(void* module, int paramID, float value) {
 
         case ModuleTypeDelayModule:
             tDelayModule_setParameter ((tDelayModule) module, (DelParams) paramID, value);
+            break;
+
+        case ModuleTypeDelayDigitalModule:
+            tDelayDigitalModule_setParameter ((tDelayDigitalModule) module, (DelDigitalParams) paramID, value);
             break;
 
         case ModuleTypeNoiseModule:

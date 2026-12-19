@@ -86,6 +86,11 @@ typedef enum {
     ModuleTypeOscHQModule,
     ModuleTypeCompressorAModule,
     ModuleTypeCompressorBModule,
+    ModuleTypeDelayDigitalModule,
+    ModuleTypeDCBlockerModule,
+    ModuleTypeMackieModule,
+    ModuleTypeBitCrushModule,
+    ModuleTypeShaperPolyModule,
 	NumModuleTypes
 
 } ModuleType;

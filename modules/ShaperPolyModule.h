@@ -23,7 +23,6 @@ typedef enum {
     ShaperPolyEventWatchFlag,
     ShaperPolyInputGain,
     ShaperPolyOffset,
-    ShaperPolyShape,
     ShaperPolyOutputGain,
     ShaperPolyMix,
     ShaperPolyNumParams
@@ -33,11 +32,11 @@ typedef enum {
 
 typedef struct _tShaperPolyModule {
     ModuleHeader header;
-    float shapeDivider;
     float inputGain;
     float outputGain;
     float offset;
-    float mix;
+    float wet;
+    float dry;
     tHighpass highpass;
 
     tLookupTable* gainAmpTable;

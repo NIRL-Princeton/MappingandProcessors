@@ -23,7 +23,8 @@ typedef enum {
     MackieEventWatchFlag,
     MackieInputGain,
     MackieOffset,
-    MackieShape,
+    MackieHigh,
+    MackieLow,
     MackieOutputGain,
     MackieMix,
     MackieNumParams
@@ -33,12 +34,11 @@ typedef enum {
 
 typedef struct _tMackieModule {
     ModuleHeader header;
-    float shapeDivider;
-    float inputGain;
-    float outputGain;
+    tMackieEQ mackie;
     float offset;
-    float mix;
-    tHighpass highpass;
+    float outputGain;
+    float wet;
+    float dry;
 
     tLookupTable* gainAmpTable;
 

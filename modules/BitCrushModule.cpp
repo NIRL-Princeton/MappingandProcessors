@@ -22,33 +22,15 @@ void tBitCrushModule_free(void** const c)
 //tick function
 void tBitCrushModule_tick (tBitCrushModule const c)
 {
-
-
     const float input = c->header.inputs[0];
     c->header.inputs[0] = 0.0f;
 
-    float sample = input;
-
-
-    sample = sample * 5.0f * c->inputGain;
+    float sample = input * c->inputGain;
     sample = sample + c->offset;
 
-    sample = tanhf(sample);
+    sample = tCrusher_tick(&c->crusher, sample);
 
-    /*
-    if (sample <= -1.0f)
-    {
-        sample = -1.0f;
-    } else if (sample >= 1.0f)
-    {
-        sample = 1.0f;
-    }
-    {
-        sample = 1.5f * (sample) - (((sample * sample * sample))* 0.3333333f);
-        sample = sample * c->shapeDivider;
-    }
-*/
-    sample = (tHighpass_tick(&c->highpass, sample) * c->outputGain * c->mix) + (input * (1.0f-c->mix));
+    sample = (sample * c->outputGain * c->wet) + (input * c->dry);
     c->header.outputs[0] = sample;
 
 }
@@ -79,11 +61,27 @@ void tBitCrushModule_setParameter(tBitCrushModule const  c, int parameter_id, fl
             break;
         }
 
-        case BitCrushShape:
+        case BitCrushQuality:
         {
-            float shape = (input * .99f) + 0.01f;
-            //c->shapeDivider = 1.0f / (shape - ((shape*shape*shape) * 0.3333333f));
-            c->shapeDivider =  1.0f / (shape - ((shape*shape*shape) * 0.3333333f));
+            input = input * input * input * input * input;
+            tCrusher_setQuality(&c->crusher, input);
+            break;
+        }
+        case BitCrushSamplingRatio:
+        {
+            input = 1.0f - input;
+            input = input * input * input * input;
+            tCrusher_setSamplingRatio(&c->crusher, input);
+            break;
+        }
+        case BitCrushRounding:
+        {
+            tCrusher_setRound(&c->crusher, input);
+            break;
+        }
+        case BitCrushOperation:
+        {
+            tCrusher_setOperation(&c->crusher, input);
             break;
         }
         case BitCrushOutputGain:
@@ -92,7 +90,8 @@ void tBitCrushModule_setParameter(tBitCrushModule const  c, int parameter_id, fl
             break;
         }
         case BitCrushMix:
-            c->mix = input;
+            c->wet = input;
+            c->dry = 1.0f - input;
             break;
         default:
             break;
@@ -111,13 +110,11 @@ void tBitCrushModule_initToPool(void** const c, float* const params, float id, t
 #endif
 
     BitCrushModule->mempool = m;
-    tHighpass_init   (BitCrushModule->mempool->leaf, &BitCrushModule->highpass, 20.0f);
+    tCrusher_init   (BitCrushModule->mempool->leaf, &BitCrushModule->crusher);
     BitCrushModule->mempool = m;
     BitCrushModule->inputGain = 1.0f;
     BitCrushModule->outputGain = 1.0f;
     BitCrushModule->offset = 0.0f;
-    BitCrushModule->shapeDivider = 1.0f;
-
     BitCrushModule->header.uniqueID = id;
 
     if (BitCrushModule->mempool->leaf->gainAmpTable == NULL)
@@ -140,5 +137,5 @@ void tBitCrushModule_initToPool(void** const c, float* const params, float id, t
 
 void tBitCrushModule_setSampleRate(tBitCrushModule const c, float sr)
 {
-    ;
+    tCrusher_setSampleRate(&c->crusher, sr);
 }

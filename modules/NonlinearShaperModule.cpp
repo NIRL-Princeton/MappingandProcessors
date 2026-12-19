@@ -19,9 +19,9 @@ void tNonlinearShaperModule_tick(tNonlinearShaperModule const module)
     const float input = module->header.inputs[0];
     module->header.inputs[0] = 0.0f;
 
-    float sample = tanhf(input * 5.0f * module->inputGain + module->offset);
-    sample = (tHighpass_tick(&module->highpass, sample) * module->outputGain * module->mix)
-           + (input * (1.0f - module->mix));
+    float sample = LEAF_shaper(input *  module->inputGain + module->offset, module->drive);
+    sample = (tHighpass_tick(&module->highpass, sample) * module->outputGain * module->wet)
+           + (input * module->dry);
     module->header.outputs[0] = sample;
 }
 
@@ -36,16 +36,16 @@ void tNonlinearShaperModule_setParameter(tNonlinearShaperModule const module, in
         case NonlinearShaperOffset:
             module->offset = input * 2.0f - 1.0f;
             break;
-        case NonlinearShaperShape: {
-            const float shape = input * 0.99f + 0.01f;
-            module->shapeDivider = 1.0f / (shape - shape * shape * shape * 0.3333333f);
+        case NonlinearShaperDrive: {
+            module->drive = input * 1.5f + 0.5f;
             break;
         }
         case NonlinearShaperOutputGain:
             module->outputGain = LEAF_interpolateTableLookupFunction(input, module->gainAmpTable);
             break;
         case NonlinearShaperMix:
-            module->mix = input;
+            module->wet = input;
+            module->dry = 1.0f - input;
             break;
         default:
             break;
@@ -64,7 +64,7 @@ void tNonlinearShaperModule_initToPool(void** const module, float* const params,
     shaper->inputGain = 1.0f;
     shaper->outputGain = 1.0f;
     shaper->offset = 0.0f;
-    shaper->shapeDivider = 1.0f;
+    shaper->drive = 1.0f;
     shaper->header.uniqueID = id;
 
     if (pool->leaf->gainAmpTable == NULL) {

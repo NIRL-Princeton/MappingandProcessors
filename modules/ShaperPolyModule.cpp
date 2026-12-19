@@ -20,37 +20,17 @@ void tShaperPolyModule_free(void** const c)
     mpool_free((char*)ShaperPolyModule, ShaperPolyModule->mempool);
 }
 //tick function
-void tShaperPolyModule_tick (tShaperPolyModule const c)
+void tShaperPolyModule_tick (tShaperPolyModule const module)
 {
 
 
-    const float input = c->header.inputs[0];
-    c->header.inputs[0] = 0.0f;
+    const float input = module->header.inputs[0];
+    module->header.inputs[0] = 0.0f;
 
-    float sample = input;
-
-
-    sample = sample * 5.0f * c->inputGain;
-    sample = sample + c->offset;
-
-    sample = tanhf(sample);
-
-    /*
-    if (sample <= -1.0f)
-    {
-        sample = -1.0f;
-    } else if (sample >= 1.0f)
-    {
-        sample = 1.0f;
-    }
-    {
-        sample = 1.5f * (sample) - (((sample * sample * sample))* 0.3333333f);
-        sample = sample * c->shapeDivider;
-    }
-*/
-    sample = (tHighpass_tick(&c->highpass, sample) * c->outputGain * c->mix) + (input * (1.0f-c->mix));
-    c->header.outputs[0] = sample;
-
+    float sample = LEAF_shaper(input *  module->inputGain + module->offset, 1.25f);
+    sample = (tHighpass_tick(&module->highpass, sample) * module->outputGain * module->wet)
+           + (input * module->dry);
+    module->header.outputs[0] = sample;
 }
 
 void tShaperPolyModule_setParameter(tShaperPolyModule const  c, int parameter_id, float input)
@@ -79,20 +59,15 @@ void tShaperPolyModule_setParameter(tShaperPolyModule const  c, int parameter_id
             break;
         }
 
-        case ShaperPolyShape:
-        {
-            float shape = (input * .99f) + 0.01f;
-            //c->shapeDivider = 1.0f / (shape - ((shape*shape*shape) * 0.3333333f));
-            c->shapeDivider =  1.0f / (shape - ((shape*shape*shape) * 0.3333333f));
-            break;
-        }
+
         case ShaperPolyOutputGain:
         {
             c->outputGain = LEAF_interpolateTableLookupFunction(input, c->gainAmpTable);
             break;
         }
         case ShaperPolyMix:
-            c->mix = input;
+            c->wet = input;
+            c->dry = 1.0f - input;
             break;
         default:
             break;
@@ -116,7 +91,8 @@ void tShaperPolyModule_initToPool(void** const c, float* const params, float id,
     ShaperPolyModule->inputGain = 1.0f;
     ShaperPolyModule->outputGain = 1.0f;
     ShaperPolyModule->offset = 0.0f;
-    ShaperPolyModule->shapeDivider = 1.0f;
+    ShaperPolyModule->wet = 1.0f;
+    ShaperPolyModule->dry = 0.0f;
 
     ShaperPolyModule->header.uniqueID = id;
 

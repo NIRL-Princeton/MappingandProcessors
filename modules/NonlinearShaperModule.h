@@ -11,7 +11,7 @@ typedef enum {
     NonlinearShaperEventWatchFlag,
     NonlinearShaperInputGain,
     NonlinearShaperOffset,
-    NonlinearShaperShape,
+    NonlinearShaperDrive,
     NonlinearShaperOutputGain,
     NonlinearShaperMix,
     NonlinearShaperNumParams
@@ -19,11 +19,12 @@ typedef enum {
 
 typedef struct _tNonlinearShaperModule {
     ModuleHeader header;
-    float shapeDivider;
+    float drive;
     float inputGain;
     float outputGain;
     float offset;
-    float mix;
+    float wet;
+    float dry;
     tHighpass highpass;
     tLookupTable* gainAmpTable;
     tMempool* mempool;

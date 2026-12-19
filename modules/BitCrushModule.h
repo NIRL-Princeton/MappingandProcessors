@@ -23,7 +23,10 @@ typedef enum {
     BitCrushEventWatchFlag,
     BitCrushInputGain,
     BitCrushOffset,
-    BitCrushShape,
+    BitCrushQuality,
+    BitCrushSamplingRatio,
+    BitCrushRounding,
+    BitCrushOperation,
     BitCrushOutputGain,
     BitCrushMix,
     BitCrushNumParams
@@ -33,12 +36,12 @@ typedef enum {
 
 typedef struct _tBitCrushModule {
     ModuleHeader header;
-    float shapeDivider;
+    tCrusher crusher;
+    float wet;
+    float dry;
     float inputGain;
     float outputGain;
     float offset;
-    float mix;
-    tHighpass highpass;
 
     tLookupTable* gainAmpTable;
 

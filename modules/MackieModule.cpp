@@ -22,33 +22,14 @@ void tMackieModule_free(void** const c)
 //tick function
 void tMackieModule_tick (tMackieModule const c)
 {
-
-
     const float input = c->header.inputs[0];
     c->header.inputs[0] = 0.0f;
 
     float sample = input;
-
-
-    sample = sample * 5.0f * c->inputGain;
     sample = sample + c->offset;
+    sample = tMackieEQ_tick (&c->mackie, sample);
 
-    sample = tanhf(sample);
-
-    /*
-    if (sample <= -1.0f)
-    {
-        sample = -1.0f;
-    } else if (sample >= 1.0f)
-    {
-        sample = 1.0f;
-    }
-    {
-        sample = 1.5f * (sample) - (((sample * sample * sample))* 0.3333333f);
-        sample = sample * c->shapeDivider;
-    }
-*/
-    sample = (tHighpass_tick(&c->highpass, sample) * c->outputGain * c->mix) + (input * (1.0f-c->mix));
+    sample = (sample * c->outputGain * c->wet) + (input * c->dry);
     c->header.outputs[0] = sample;
 
 }
@@ -65,25 +46,23 @@ void tMackieModule_setParameter(tMackieModule const  c, int parameter_id, float 
 
         case MackieInputGain:
         {
-
-            c->inputGain = LEAF_interpolateTableLookupFunction(input, c->gainAmpTable);
-            //c->inputGain = input;
-
+            tMackieEQ_setInputGain (&c->mackie, input);
             break;
         }
 
         case MackieOffset:
         {
-            //c->offset = input;
             c->offset = input * 2.0f - 1.0f;
             break;
         }
-
-        case MackieShape:
+        case MackieHigh:
         {
-            float shape = (input * .99f) + 0.01f;
-            //c->shapeDivider = 1.0f / (shape - ((shape*shape*shape) * 0.3333333f));
-            c->shapeDivider =  1.0f / (shape - ((shape*shape*shape) * 0.3333333f));
+            tMackieEQ_setHigh (&c->mackie, input);
+            break;
+        }
+        case MackieLow:
+        {
+            tMackieEQ_setLow (&c->mackie, input);
             break;
         }
         case MackieOutputGain:
@@ -92,7 +71,8 @@ void tMackieModule_setParameter(tMackieModule const  c, int parameter_id, float 
             break;
         }
         case MackieMix:
-            c->mix = input;
+            c->wet = input;
+            c->dry = 1.0f - input;
             break;
         default:
             break;
@@ -111,12 +91,12 @@ void tMackieModule_initToPool(void** const c, float* const params, float id, tMe
 #endif
 
     MackieModule->mempool = m;
-    tHighpass_init   (MackieModule->mempool->leaf, &MackieModule->highpass, 20.0f);
+    tMackieEQ_init   (MackieModule->mempool->leaf, &MackieModule->mackie);
     MackieModule->mempool = m;
-    MackieModule->inputGain = 1.0f;
     MackieModule->outputGain = 1.0f;
     MackieModule->offset = 0.0f;
-    MackieModule->shapeDivider = 1.0f;
+    MackieModule->wet = 1.0f;
+    MackieModule->dry = 0.0f;
 
     MackieModule->header.uniqueID = id;
 
@@ -140,5 +120,5 @@ void tMackieModule_initToPool(void** const c, float* const params, float id, tMe
 
 void tMackieModule_setSampleRate(tMackieModule const c, float sr)
 {
-    ;
+    tMackieEQ_setSampleRate (&c->mackie, sr);
 }

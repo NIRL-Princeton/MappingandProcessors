@@ -3,9 +3,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tWavefolderModule_init(void** const module, float* params, float id, LEAF* const leaf)
+void tWavefolderModule_init(void** const module, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tWavefolderModule_initToPool(module, params, id, &leaf->mempool);
+    tWavefolderModule_initToPool(module, params, id, &leaf->mempool, theTables);
 }
 
 void tWavefolderModule_free(void** const module)
@@ -66,7 +66,7 @@ void tWavefolderModule_setParameter(tWavefolderModule const module, int paramete
     }
 }
 
-void tWavefolderModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool)
+void tWavefolderModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* pool = *mempool;
     _tWavefolderModule* folder = (_tWavefolderModule*)(*module = (_tWavefolderModule*)mpool_alloc(sizeof(_tWavefolderModule), pool));
@@ -81,11 +81,11 @@ void tWavefolderModule_initToPool(void** const module, float* const params, floa
     folder->shape = 1.0f;
     folder->header.uniqueID = id;
 
-    if (pool->leaf->gainAmpTable == NULL) {
-        tLookupTable_create(&folder->mempool, &pool->leaf->gainAmpTable);
-        tLookupTable_init(pool->leaf, pool->leaf->gainAmpTable, 0.0f, TWELVE_DB_AMPLITUDE, 1.0f, 2048);
+    if (theTables->gainAmpTable == NULL) {
+        tLookupTable_create(&folder->mempool, &theTables->gainAmpTable);
+        tLookupTable_init(pool->leaf, theTables->gainAmpTable, 0.0f, TWELVE_DB_AMPLITUDE, 1.0f, GAIN_AMP_TABLE_SIZE);
     }
-    folder->gainAmpTable = pool->leaf->gainAmpTable;
+    folder->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < WavefolderNumParams; ++i)
         tWavefolderModule_setParameter(folder, i, folder->header.params[i]);

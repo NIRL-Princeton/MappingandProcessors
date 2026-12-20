@@ -8,9 +8,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tWCOsc2Module_init(void** const osc, float* params, float id, LEAF* const leaf)
+void tWCOsc2Module_init(void** const osc, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tWCOsc2Module_initToPool(osc, params, id, &leaf->mempool);
+    tWCOsc2Module_initToPool(osc, params, id, &leaf->mempool, theTables);
 }
 
 void tWCOsc2Module_setParameter(tWCOsc2Module osc, WCOsc2Params param_type, float input)
@@ -54,7 +54,7 @@ void tWCOsc2Module_setParameter(tWCOsc2Module osc, WCOsc2Params param_type, floa
     }
 }
 
-void tWCOsc2Module_initToPool(void** const osc, float* const param, float id, tMempool** const mempool)
+void tWCOsc2Module_initToPool(void** const osc, float* const param, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tWCOsc2Module* module = (_tWCOsc2Module*)(*osc = (_tWCOsc2Module*)mpool_alloc(sizeof(_tWCOsc2Module), m));
@@ -68,9 +68,9 @@ void tWCOsc2Module_initToPool(void** const osc, float* const param, float id, tM
     module->sr = m->leaf->sampleRate;
 
 
-    if (module->mempool->leaf->WCShaperTableO == NULL) {
-        tLookupTable_create(&module->mempool, &module->mempool->leaf->WCShaperTableO);
-        tLookupTable_init(module->mempool->leaf, module->mempool->leaf->WCShaperTableO, 0.f, 1.0f, 1.f, 4096);
+    if (theTables->WCShaperTableO == NULL) {
+        tLookupTable_create(&module->mempool, &theTables->WCShaperTableO);
+        tLookupTable_init(module->mempool->leaf, theTables->WCShaperTableO, 0.f, 1.0f, 1.f, WC_SHAPER_TABLE_O_SIZE);
 
         float theAmps[24];
         theAmps[0] = 0.0f;
@@ -78,13 +78,13 @@ void tWCOsc2Module_initToPool(void** const osc, float* const param, float id, tM
         {
             theAmps[i] = 1.0f;
         }
-        chebyFill(module->mempool->leaf->WCShaperTableO->tableSize,
-                  module->mempool->leaf->WCShaperTableO->table, 12, theAmps, 1, 1, 1);
+        chebyFill(theTables->WCShaperTableO->tableSize,
+                  theTables->WCShaperTableO->table, 12, theAmps, 1, 1, 1);
     }
 
-    if (module->mempool->leaf->WCShaperTableE == NULL) {
-        tLookupTable_create(&module->mempool, &module->mempool->leaf->WCShaperTableE);
-        tLookupTable_init(module->mempool->leaf, module->mempool->leaf->WCShaperTableE, 0.f, 1.0f, 1.f, 4096);
+    if (theTables->WCShaperTableE == NULL) {
+        tLookupTable_create(&module->mempool, &theTables->WCShaperTableE);
+        tLookupTable_init(module->mempool->leaf, theTables->WCShaperTableE, 0.f, 1.0f, 1.f, WC_SHAPER_TABLE_E_SIZE);
 
         float theAmps[24];
         theAmps[0] = 0.0f;
@@ -92,27 +92,27 @@ void tWCOsc2Module_initToPool(void** const osc, float* const param, float id, tM
         {
             theAmps[i] = 1.0f;
         }
-        chebyFill(module->mempool->leaf->WCShaperTableE->tableSize,
-                  module->mempool->leaf->WCShaperTableE->table, 12, theAmps, 1, 1, 1);
+        chebyFill(theTables->WCShaperTableE->tableSize,
+                  theTables->WCShaperTableE->table, 12, theAmps, 1, 1, 1);
     }
 
-    module->shaperTableO = module->mempool->leaf->WCShaperTableO;
-    module->shaperTableE = module->mempool->leaf->WCShaperTableE;
+    module->shaperTableO = theTables->WCShaperTableO;
+    module->shaperTableE = theTables->WCShaperTableE;
     tNonlinearShaperOscillator_init(module->mempool->leaf, &module->theOscO, 1, module->shaperTableO);
     tNonlinearShaperOscillator_init(module->mempool->leaf, &module->theOscE, 1, module->shaperTableE);
 
-    if (module->mempool->leaf->mtofTable == NULL) {
-        tLookupTable_create(&module->mempool, &module->mempool->leaf->mtofTable);
-        tLookupTable_init(module->mempool->leaf, module->mempool->leaf->mtofTable, 0.f, 0.f, 0.f, 16384);
-        LEAF_generate_mtof(module->mempool->leaf->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, 16384);
+    if (theTables->mtofTable == NULL) {
+        tLookupTable_create(&module->mempool, &theTables->mtofTable);
+        tLookupTable_init(module->mempool->leaf, theTables->mtofTable, 0.f, 0.f, 0.f, MTOF_TABLE_SIZE);
+        LEAF_generate_mtof(theTables->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, MTOF_TABLE_SIZE);
     }
-    module->mtofTable = module->mempool->leaf->mtofTable;
+    module->mtofTable = theTables->mtofTable;
 
-    if (module->mempool->leaf->gainAmpTable == NULL) {
-        tLookupTable_create(&module->mempool, &module->mempool->leaf->gainAmpTable);
-        tLookupTable_init(module->mempool->leaf, module->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+    if (theTables->gainAmpTable == NULL) {
+        tLookupTable_create(&module->mempool, &theTables->gainAmpTable);
+        tLookupTable_init(module->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    module->gainAmpTable = module->mempool->leaf->gainAmpTable;
+    module->gainAmpTable = theTables->gainAmpTable;
 
     module->header.moduleType = ModuleTypeWCOsc2Module;
 #ifndef __cplusplus

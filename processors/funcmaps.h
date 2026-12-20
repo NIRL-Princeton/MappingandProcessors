@@ -38,9 +38,10 @@
 #include "WavefolderModule.h"
 #include "NonlinearShaperModule.h"
 
-typedef void (*createModuleFunc)(void** const module, float* const params, float id, LEAF* const leaf);
-
 #include "defs.h"
+
+typedef void (*createModuleFunc)(void** const module, float* const params, float id, LEAF* const leaf,
+                                 LeafModuleTableCollection* tables);
 
 #ifdef __cplusplus
 namespace leaf

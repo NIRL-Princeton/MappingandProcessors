@@ -3,9 +3,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tTubeDistortion2Module_init(void** const module, float* params, float id, LEAF* const leaf)
+void tTubeDistortion2Module_init(void** const module, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tTubeDistortion2Module_initToPool(module, params, id, &leaf->mempool);
+    tTubeDistortion2Module_initToPool(module, params, id, &leaf->mempool, theTables);
 }
 
 void tTubeDistortion2Module_free(void** const module)
@@ -65,7 +65,7 @@ void tTubeDistortion2Module_setParameter(tTubeDistortion2Module const module, in
 }
 
 void tTubeDistortion2Module_initToPool(void** const module, float* const params, float id,
-                                      tMempool** const mempool)
+                                      tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* pool = *mempool;
     _tTubeDistortion2Module* distortion = (_tTubeDistortion2Module*)(*module =
@@ -78,11 +78,11 @@ void tTubeDistortion2Module_initToPool(void** const module, float* const params,
     distortion->header.uniqueID = id;
     distortion->header.inputs[0] = 0.0f;
     distortion->nanCheck = 0;
-    if (pool->leaf->gainAmpTable == NULL) {
-        tLookupTable_create(&distortion->mempool, &pool->leaf->gainAmpTable);
-        tLookupTable_init(pool->leaf, pool->leaf->gainAmpTable, 0.0f, TWELVE_DB_AMPLITUDE, 1.0f, 2048);
+    if (theTables->gainAmpTable == NULL) {
+        tLookupTable_create(&distortion->mempool, &theTables->gainAmpTable);
+        tLookupTable_init(pool->leaf, theTables->gainAmpTable, 0.0f, TWELVE_DB_AMPLITUDE, 1.0f, GAIN_AMP_TABLE_SIZE);
     }
-    distortion->gainAmpTable = pool->leaf->gainAmpTable;
+    distortion->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < TubeDistortion2NumParams; ++i)
         tTubeDistortion2Module_setParameter(distortion, i, distortion->header.params[i]);

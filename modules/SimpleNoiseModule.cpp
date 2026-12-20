@@ -5,9 +5,9 @@
 #include "SimpleNoiseModule.h"
 #include "string.h"
 
-void tSimpNoiseModule_init(void** const simpNoise, float* params, float id, LEAF* const leaf)
+void tSimpNoiseModule_init(void** const simpNoise, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tSimpNoiseModule_initToPool(simpNoise, params, id, &leaf->mempool);
+    tSimpNoiseModule_initToPool(simpNoise, params, id, &leaf->mempool, theTables);
 }
 
 void tSimpNoiseModule_setParameter(tSimpNoiseModule const simpNoise, const SimpNosParams param_type, float input)
@@ -21,7 +21,7 @@ void tSimpNoiseModule_setParameter(tSimpNoiseModule const simpNoise, const SimpN
     }
 }
 
-void tSimpNoiseModule_initToPool(void** const simpNoise, float* const param, float id, tMempool** const mempool)
+void tSimpNoiseModule_initToPool(void** const simpNoise, float* const param, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tSimpNoiseModule* SimpNoiseModule = (_tSimpNoiseModule*) (*simpNoise = (_tSimpNoiseModule*) mpool_alloc (sizeof (_tSimpNoiseModule), m));

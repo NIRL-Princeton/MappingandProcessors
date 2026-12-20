@@ -8,18 +8,13 @@
 #include <assert.h>
 #include "string.h"
 
-void tLFOModule_init(void** const lfo, float* params, float id, LEAF* const leaf)
+void tLFOModule_init(void** const lfo, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    if(leaf->lfoRateTable == NULL)
-    {
-        tLookupTable_create(&leaf->mempool, &leaf->lfoRateTable);
-        tLookupTable_init(leaf,leaf->lfoRateTable, 0.f, 30.f, 2.f,2048);
-       // LEAF_generate_table_skew_non_sym(skewTableLFORate, 0.0f, 30.0f, 2.0f, 2048);
-    }
-    tLFOModule_initToPool(lfo, params, id,  &leaf->mempool, leaf->lfoRateTable);
+
+    tLFOModule_initToPool(lfo, params, id,  &leaf->mempool, theTables);
 }
 
-void tLFOModule_initToPool(void** const lfo, float* const params, float id, tMempool** const mempool, tLookupTable* rateTable)
+void tLFOModule_initToPool(void** const lfo, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tLFOModule* LFOModule = (_tLFOModule*)(*lfo = (_tLFOModule*) mpool_alloc(sizeof(_tLFOModule), m));
@@ -29,7 +24,13 @@ void tLFOModule_initToPool(void** const lfo, float* const params, float id, tMem
     type = roundf(CPPDEREF LFOModule->header.params[LFOType]);
 #endif
     LFOModule->header.uniqueID = id;
-    LFOModule->table = rateTable;
+    if(theTables->lfoRateTable == NULL)
+    {
+        tLookupTable_create(&m->leaf->mempool, &theTables->lfoRateTable);
+        tLookupTable_init(m->leaf,theTables->lfoRateTable, 0.f, 30.f, 2.f,LFO_RATE_TABLE_SIZE);
+        // LEAF_generate_table_skew_non_sym(skewTableLFORate, 0.0f, 30.0f, 2.0f, 2048);
+    }
+    LFOModule->table = theTables->lfoRateTable;
     //LFOModule->header.params[LFOType] = 0;
     LFOModule->lfo_type = type;
 

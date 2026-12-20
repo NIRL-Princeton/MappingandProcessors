@@ -51,8 +51,8 @@ typedef struct _tDelayModule {
 typedef _tDelayModule* tDelayModule;
 
 //init module
-void tDelayModule_init(void** const delay, float* const params, float id, LEAF* const leaf);
-void tDelayModule_initToPool(void** const delay, float* const params, float id, tMempool** const mempool);
+void tDelayModule_init(void** const delay, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tDelayModule_initToPool(void** const delay, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 
 void tDelayModule_free(void** const delay);
 

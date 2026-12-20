@@ -70,8 +70,8 @@ typedef struct _tNoiseModule
 typedef _tNoiseModule* tNoiseModule;
 
 //init module
-void tNoiseModule_init(void** const noise, float* const params, float id, LEAF* const leaf);
-void tNoiseModule_initToPool(void** const noise, float* const params, float id, tMempool** const mempool);
+void tNoiseModule_init(void** const noise, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tNoiseModule_initToPool(void** const noise, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tNoiseModule_free(void** const noise);
 void tNoiseModule_setParameter(tNoiseModule const noise, NosParams param_type,float input);
 // Modulatable setters

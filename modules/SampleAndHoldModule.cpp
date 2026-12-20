@@ -8,9 +8,9 @@
 //#include <cstdio>
 #include "string.h"
 
-void tSampleAndHoldModule_init(void** const sampHold, float* params, float id, LEAF* const leaf)
+void tSampleAndHoldModule_init(void** const sampHold, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tSampleAndHoldModule_initToPool(sampHold, params, id, &leaf->mempool);
+    tSampleAndHoldModule_initToPool(sampHold, params, id, &leaf->mempool, theTables);
 }
 
 void tSampleAndHoldModule_setParameter(tSampleAndHoldModule const sampHold, const SampHoldParams param_type, float input)
@@ -23,7 +23,7 @@ void tSampleAndHoldModule_setParameter(tSampleAndHoldModule const sampHold, cons
             sampHold->threshold = input;
             break;
         case SampHoldFrequency:
-            sampHold->frequency = sampHold->skewFreqTable->table[(int)(input*16383)];
+            sampHold->frequency = sampHold->skewFreqTable->table[(int)(LEAF_clip(0.f, input, 1.f) * (sampHold->skewFreqTable->tableSize - 1))];
             if (sampHold->frequency < 0.0011)
             {
                 sampHold->hold = 1;
@@ -45,7 +45,7 @@ void tSampleAndHoldModule_setParameter(tSampleAndHoldModule const sampHold, cons
             tSlopeRamp_setDest(&sampHold->mixSmoother, input);
             break;
         case SampHoldMidiPitch:
-            sampHold->pitch = sampHold->mtofTable->table[(int)(input*16383)];
+            sampHold->pitch = sampHold->mtofTable->table[(int)(LEAF_clip(0.f, input, 1.f) * (sampHold->mtofTable->tableSize - 1))];
             tSampleAndHoldModule_setBinLength(sampHold);
             break;
         case SampHoldKeyFollow:
@@ -67,7 +67,7 @@ void tSampleAndHoldModule_setParameter(tSampleAndHoldModule const sampHold, cons
     }
 }
 
-void tSampleAndHoldModule_initToPool(void** const sampHold, float* const param, float id, tMempool** const mempool)
+void tSampleAndHoldModule_initToPool(void** const sampHold, float* const param, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tSampleAndHoldModule* SampleAndHoldModule = (_tSampleAndHoldModule*) (*sampHold = (_tSampleAndHoldModule*) mpool_alloc (sizeof (_tSampleAndHoldModule), m));
@@ -87,15 +87,27 @@ void tSampleAndHoldModule_initToPool(void** const sampHold, float* const param, 
     SampleAndHoldModule->sampleRate = m->leaf->sampleRate;
     SampleAndHoldModule->invSampleRate = m->leaf->invSampleRate;
 
-    tLookupTable_create(&SampleAndHoldModule->mempool, &SampleAndHoldModule->skewFreqTable);
-    tLookupTable_init (SampleAndHoldModule->mempool->leaf, SampleAndHoldModule->skewFreqTable, 0.001f, 20000.f, 20.f, 16384);
+    if (theTables->filtFreqTable == NULL)
+    {
+        tLookupTable_create(&SampleAndHoldModule->mempool, &theTables->filtFreqTable);
+        tLookupTable_init (SampleAndHoldModule->mempool->leaf, theTables->filtFreqTable, 0.f, 20000.f, 1000.f, FILT_FREQ_TABLE_SIZE);
+    }
+    SampleAndHoldModule->skewFreqTable = theTables->filtFreqTable;
 
-    tLookupTable_create(&SampleAndHoldModule->mempool, &SampleAndHoldModule->gainAmpTable);
-    tLookupTable_init (SampleAndHoldModule->mempool->leaf, SampleAndHoldModule->gainAmpTable, 0.f, 4.f, 1.f, 2048);
+    if (theTables->gainAmpTable == NULL)
+    {
+        tLookupTable_create(&SampleAndHoldModule->mempool, &theTables->gainAmpTable);
+        tLookupTable_init (SampleAndHoldModule->mempool->leaf, theTables->gainAmpTable, 0.f, 3.981f, 1.f, GAIN_AMP_TABLE_SIZE);
+    }
+    SampleAndHoldModule->gainAmpTable = theTables->gainAmpTable;
 
-    tLookupTable_create(&SampleAndHoldModule->mempool, &SampleAndHoldModule->mtofTable);
-    tLookupTable_init (SampleAndHoldModule->mempool->leaf, SampleAndHoldModule->mtofTable, 0.f, 0.f, 0.f, 16384);
-    LEAF_generate_mtof (SampleAndHoldModule->mtofTable->table, 0., 127, 16384);
+    if (theTables->mtofTable == NULL)
+    {
+        tLookupTable_create(&SampleAndHoldModule->mempool, &theTables->mtofTable);
+        tLookupTable_init (SampleAndHoldModule->mempool->leaf, theTables->mtofTable, 0.f, 0.f, 0.f, MTOF_TABLE_SIZE);
+        LEAF_generate_mtof (theTables->mtofTable->table, 0., LEAF_MODULE_MAX_MIDI_NOTE, MTOF_TABLE_SIZE);
+    }
+    SampleAndHoldModule->mtofTable = theTables->mtofTable;
 }
 
 void tSampleAndHoldModule_free(void** const sampHold)

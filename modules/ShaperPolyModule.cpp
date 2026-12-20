@@ -8,9 +8,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tShaperPolyModule_init(void** const c, float* params, float id, LEAF* const leaf)
+void tShaperPolyModule_init(void** const c, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tShaperPolyModule_initToPool(c, params, id, &leaf->mempool);
+    tShaperPolyModule_initToPool(c, params, id, &leaf->mempool, theTables);
 }
 
 
@@ -75,7 +75,7 @@ void tShaperPolyModule_setParameter(tShaperPolyModule const  c, int parameter_id
 }
 
 
-void tShaperPolyModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool)
+void tShaperPolyModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
 
@@ -96,12 +96,12 @@ void tShaperPolyModule_initToPool(void** const c, float* const params, float id,
 
     ShaperPolyModule->header.uniqueID = id;
 
-    if (ShaperPolyModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-   	 tLookupTable_create(&ShaperPolyModule->mempool, &ShaperPolyModule->mempool->leaf->gainAmpTable);
-   	 tLookupTable_init (ShaperPolyModule->mempool->leaf, ShaperPolyModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+   	 tLookupTable_create(&ShaperPolyModule->mempool, &theTables->gainAmpTable);
+   	 tLookupTable_init (ShaperPolyModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    ShaperPolyModule->gainAmpTable = ShaperPolyModule->mempool->leaf->gainAmpTable;
+    ShaperPolyModule->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < ShaperPolyNumParams; i++)
     {

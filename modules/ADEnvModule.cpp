@@ -5,9 +5,9 @@
 #include "ADEnvModule.h"
 #include "string.h"
 
-void tADEnvModule_init (void** const env, float* params, float id, LEAF* const leaf)
+void tADEnvModule_init (void** const env, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tADEnvModule_initToPool (env, params, id, &leaf->mempool);
+    tADEnvModule_initToPool (env, params, id, &leaf->mempool, theTables);
 }
 
 void tADEnvModule_free (void** const env)
@@ -89,7 +89,7 @@ void tADEnvModule_setParameter (tADEnvModule const env, int parameter_id, float 
     }
 }
 
-void tADEnvModule_initToPool (void** const env, float* const params, float id, tMempool** const mempool)
+void tADEnvModule_initToPool (void** const env, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tADEnvModule* ADEnvModule = (_tADEnvModule*) (*env = (_tADEnvModule*) mpool_alloc (sizeof (_tADEnvModule), m));
@@ -103,23 +103,23 @@ void tADEnvModule_initToPool (void** const env, float* const params, float id, t
 
     ADEnvModule->header.uniqueID = id;
 
-    if ((*mempool)->leaf->decayExpBuffer == NULL)
+    if (theTables->decayExpBuffer == NULL)
     {
         // exponential decay buffer falling from 1 to
-        tLookupTable_create (&m, &(*mempool)->leaf->decayExpBuffer);
-        tLookupTable_init ((*mempool)->leaf, (*mempool)->leaf->decayExpBuffer, 0.0001f, 20000.f, 4000.f, DECAY_EXP_BUFFER_SIZE);
-        LEAF_generate_exp ((*mempool)->leaf->decayExpBuffer->table, 0.001f, 0.0f, 1.0f, -0.0008f, DECAY_EXP_BUFFER_SIZE);
+        tLookupTable_create (&m, &theTables->decayExpBuffer);
+        tLookupTable_init (m->leaf, theTables->decayExpBuffer, 0.0001f, 20000.f, 4000.f, DECAY_EXP_BUFFER_SIZE);
+        LEAF_generate_exp (theTables->decayExpBuffer->table, 0.001f, 0.0f, 1.0f, -0.0008f, DECAY_EXP_BUFFER_SIZE);
     }
-    tADSRT_set (&ADEnvModule->theEnv, 1.0f, 1000.0f, 0.0f, 1000.0f, (*mempool)->leaf->decayExpBuffer->table, DECAY_EXP_BUFFER_SIZE, (*mempool)->leaf);
+    tADSRT_set (&ADEnvModule->theEnv, 1.0f, 1000.0f, 0.0f, 1000.0f, theTables->decayExpBuffer->table, DECAY_EXP_BUFFER_SIZE, m->leaf);
     tADSRT_setSampleRate (&ADEnvModule->theEnv, m->leaf->sampleRate);
 
 
-    if ((*mempool)->leaf->envTimeTable == NULL)
+    if (theTables->envTimeTable == NULL)
     {
-        tLookupTable_create (&m, &(*mempool)->leaf->envTimeTable);
-        tLookupTable_init ((*mempool)->leaf, (*mempool)->leaf->envTimeTable, 0.0001f, 20000.f, 4000.f, 2048);
+        tLookupTable_create (&m, &theTables->envTimeTable);
+        tLookupTable_init (m->leaf, theTables->envTimeTable, 0.0001f, 20000.f, 4000.f, ENV_TIME_TABLE_SIZE);
     }
-    ADEnvModule->envTimeTable = (*mempool)->leaf->envTimeTable;
+    ADEnvModule->envTimeTable = theTables->envTimeTable;
 
     ADEnvModule->header.moduleType = ModuleTypeADEnvModule;
 #ifndef __cplusplus

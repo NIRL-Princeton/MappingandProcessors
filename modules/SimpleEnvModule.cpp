@@ -9,9 +9,9 @@
 #include "string.h"
 #include <assert.h>
 
-void tSimpleEnvModule_init (void** const env, float* params, float id, LEAF* const leaf)
+void tSimpleEnvModule_init (void** const env, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tSimpleEnvModule_initToPool (env, params, id, &leaf->mempool);
+    tSimpleEnvModule_initToPool (env, params, id, &leaf->mempool, theTables);
 }
 
 void tSimpleEnvModule_free (void** const env)
@@ -140,7 +140,7 @@ void tSimpleEnvModule_setParameter (tSimpleEnvModule const env, int parameter_id
     }
 }
 
-void tSimpleEnvModule_initToPool (void** const env, float* const params, float id, tMempool** const mempool)
+void tSimpleEnvModule_initToPool (void** const env, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tSimpleEnvModule* SimpleEnvModule = (_tSimpleEnvModule*) (*env = (_tSimpleEnvModule*) mpool_alloc (sizeof (_tSimpleEnvModule), m));
@@ -155,12 +155,12 @@ void tSimpleEnvModule_initToPool (void** const env, float* const params, float i
     tADSRE_set (&SimpleEnvModule->theEnv, 1.0f, 1000.0f, 1.0f, 1000.0f, 0.0, 0.0, (*mempool)->leaf);
     tADSRE_setSampleRate (&SimpleEnvModule->theEnv, m->leaf->sampleRate);
     //EnvModule->header.setterFunctions[EnvEventWatchFlag] = (tSetter) &tEnvModule_onNoteOn;
-    if ((*mempool)->leaf->envTimeTable == NULL)
+    if (theTables->envTimeTable == NULL)
     {
-        tLookupTable_create (&m, &(*mempool)->leaf->envTimeTable);
-        tLookupTable_init ((*mempool)->leaf, (*mempool)->leaf->envTimeTable, 0.0001f, 20000.f, 4000.f, 2048);
+        tLookupTable_create (&m, &theTables->envTimeTable);
+        tLookupTable_init ((*mempool)->leaf, theTables->envTimeTable, 0.0001f, 20000.f, 4000.f, ENV_TIME_TABLE_SIZE);
     }
-    SimpleEnvModule->envTimeTable = (*mempool)->leaf->envTimeTable;
+    SimpleEnvModule->envTimeTable = theTables->envTimeTable;
     //tEnvModule_setTimeScalingTableLocation (EnvModule, (*mempool)->leaf->envTimeTable->table, 2048);
 
     SimpleEnvModule->header.moduleType = ModuleTypeSimpleEnvModule;

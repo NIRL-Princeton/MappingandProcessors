@@ -46,11 +46,6 @@ typedef struct _tWCOscModule {
     tLookupTable* shaperTable;
     float sr;
     float invSr;
-    float testCheb[128];
-    // int hStepped;
-    // int pStepped;
-    // int syncMode;
-    //int portaType;
 
     tMempool* mempool;
 } _tWCOscModule;
@@ -58,8 +53,8 @@ typedef struct _tWCOscModule {
 typedef _tWCOscModule* tWCOscModule;
 
 //init module
-void tWCOscModule_init(void** const osc, float* const params, float id, LEAF* const leaf);
-void tWCOscModule_initToPool(void** const osc, float* const params, float id, tMempool** const mempool);
+void tWCOscModule_init(void** const osc, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tWCOscModule_initToPool(void** const osc, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tWCOscModule_free(void** const osc);
 void tWCOscModule_setParameter(tWCOscModule const osc, WCOscParams param_type, float input);
 // Modulatable setters

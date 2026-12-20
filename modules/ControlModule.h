@@ -30,8 +30,8 @@ typedef struct _tControlModule {
 typedef _tControlModule* tControlModule;
 
 //init module
-void tControlModule_init(void** const ctl, float* const params, float id, LEAF* const leaf);
-void tControlModule_initToPool(void** const ctl, float* const params, float id, tMempool** const mempool);
+void tControlModule_init(void** const ctl, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tControlModule_initToPool(void** const ctl, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tControlModule_free(void** const ctl);
 
 

@@ -39,8 +39,8 @@ typedef struct _tSimpleEnvModule {
 typedef _tSimpleEnvModule* tSimpleEnvModule;
 
 //init module
-void tSimpleEnvModule_init(void** const env, float* const params, float id, LEAF* const leaf);
-void tSimpleEnvModule_initToPool(void** const env, float* const params, float id, tMempool** const mempool);
+void tSimpleEnvModule_init(void** const env, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tSimpleEnvModule_initToPool(void** const env, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tSimpleEnvModule_free(void** const env);
 void tSimpleEnvModule_tick (tSimpleEnvModule const env);
 

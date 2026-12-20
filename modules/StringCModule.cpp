@@ -1,8 +1,8 @@
 #include "StringCModule.h"
 
-void tStringCModule_init(void** const module, float* params, float id, LEAF* const leaf)
+void tStringCModule_init(void** const module, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tStringCModule_initToPool(module, params, id, &leaf->mempool);
+    tStringCModule_initToPool(module, params, id, &leaf->mempool, theTables);
 }
 
 void tStringCModule_free(void** const mod)
@@ -12,7 +12,7 @@ void tStringCModule_free(void** const mod)
     mpool_free((char*)module, module->mempool);
 }
 
-void tStringCModule_initToPool(void** const s, float* const params, float id, tMempool** const mempool)
+void tStringCModule_initToPool(void** const s, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tStringCModule* module = (_tStringCModule*)(*s = (_tStringCModule*)mpool_alloc(sizeof(_tStringCModule), m));

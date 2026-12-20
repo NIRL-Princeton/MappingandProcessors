@@ -73,8 +73,8 @@ typedef struct _tOscHQModule {
 typedef _tOscHQModule* tOscHQModule;
 
 //init module
-void tOscHQModule_init(void** const osc, float* const params, float id, LEAF* const leaf);
-void tOscHQModule_initToPool(void** const osc, float* const params, float id, tMempool** const mempool);
+void tOscHQModule_init(void** const osc, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tOscHQModule_initToPool(void** const osc, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tOscHQModule_free(void** const osc);
 void tOscHQModule_setParameter(tOscHQModule const osc, OscHQParamID param_type, float input);
 // Modulatable setters

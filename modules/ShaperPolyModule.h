@@ -47,8 +47,8 @@ typedef struct _tShaperPolyModule {
 typedef _tShaperPolyModule* tShaperPolyModule;
 
 //init module
-void tShaperPolyModule_init(void** const c, float* const params, float id, LEAF* const leaf);
-void tShaperPolyModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool);
+void tShaperPolyModule_init(void** const c, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tShaperPolyModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tShaperPolyModule_free(void** const c);
 
 void tShaperPolyModule_tick (tShaperPolyModule const c);

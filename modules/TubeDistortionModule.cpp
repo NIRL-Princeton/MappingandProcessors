@@ -3,9 +3,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tTubeDistortionModule_init(void** const module, float* params, float id, LEAF* const leaf)
+void tTubeDistortionModule_init(void** const module, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tTubeDistortionModule_initToPool(module, params, id, &leaf->mempool);
+    tTubeDistortionModule_initToPool(module, params, id, &leaf->mempool, theTables);
 }
 
 void tTubeDistortionModule_free(void** const module)
@@ -54,7 +54,7 @@ void tTubeDistortionModule_setParameter(tTubeDistortionModule const module, int 
     }
 }
 
-void tTubeDistortionModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool)
+void tTubeDistortionModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* pool = *mempool;
     _tTubeDistortionModule* distortion = (_tTubeDistortionModule*)(*module = (_tTubeDistortionModule*)mpool_alloc(sizeof(_tTubeDistortionModule), pool));
@@ -65,11 +65,11 @@ void tTubeDistortionModule_initToPool(void** const module, float* const params, 
     tTubeDistortion_init(pool->leaf, &distortion->distortion);
     distortion->header.uniqueID = id;
 
-    if (pool->leaf->gainAmpTable == NULL) {
-        tLookupTable_create(&distortion->mempool, &pool->leaf->gainAmpTable);
-        tLookupTable_init(pool->leaf, pool->leaf->gainAmpTable, 0.0f, TWELVE_DB_AMPLITUDE, 1.0f, 2048);
+    if (theTables->gainAmpTable == NULL) {
+        tLookupTable_create(&distortion->mempool, &theTables->gainAmpTable);
+        tLookupTable_init(pool->leaf, theTables->gainAmpTable, 0.0f, TWELVE_DB_AMPLITUDE, 1.0f, GAIN_AMP_TABLE_SIZE);
     }
-    distortion->gainAmpTable = pool->leaf->gainAmpTable;
+    distortion->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < TubeDistortionNumParams; ++i)
         tTubeDistortionModule_setParameter(distortion, i, distortion->header.params[i]);

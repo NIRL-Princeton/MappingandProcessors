@@ -35,8 +35,8 @@ typedef struct _tADEnvModule {
 typedef _tADEnvModule* tADEnvModule;
 
 //init module
-void tADEnvModule_init(void** const env, float* const params, float id, LEAF* const leaf);
-void tADEnvModule_initToPool(void** const env, float* const params, float id, tMempool** const mempool);
+void tADEnvModule_init(void** const env, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tADEnvModule_initToPool(void** const env, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tADEnvModule_free(void** const env);
 void tADEnvModule_tick (tADEnvModule const env);
 

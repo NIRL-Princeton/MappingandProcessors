@@ -7,8 +7,8 @@
 #include "string.h"
 // lagrange and tape delay
 
-void tDelayDigitalModule_init(void** const delay, float* params, float id, LEAF* const leaf) {
-    tDelayDigitalModule_initToPool(delay, params, id, &leaf->mempool);
+void tDelayDigitalModule_init(void** const delay, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables){
+    tDelayDigitalModule_initToPool(delay, params, id, &leaf->mempool, theTables);
 }
 
 // float dbToATableLookupFunction(float const in, float const sizeMinusOne, float* const tableAddress)
@@ -37,7 +37,7 @@ void tDelayDigitalModule_setGain(tDelayDigitalModule const delay, float const ga
 
 }
 
-void tDelayDigitalModule_initToPool(void** const delay, float* const params, float id, tMempool** const mempool)
+void tDelayDigitalModule_initToPool(void** const delay, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tDelayDigitalModule* DelayDigitalModule =(_tDelayDigitalModule *) ( *delay = (_tDelayDigitalModule*) mpool_alloc(sizeof(_tDelayDigitalModule), m));
@@ -54,21 +54,21 @@ void tDelayDigitalModule_initToPool(void** const delay, float* const params, flo
     tLagrangeDelay_create(mempool,&DelayDigitalModule->theDelay);
     tLagrangeDelay_init(m->leaf,DelayDigitalModule->theDelay,2000, 96000);
 
-    if (DelayDigitalModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-   	 tLookupTable_create(&DelayDigitalModule->mempool, &DelayDigitalModule->mempool->leaf->gainAmpTable);
-   	 tLookupTable_init (DelayDigitalModule->mempool->leaf, DelayDigitalModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+   	 tLookupTable_create(&DelayDigitalModule->mempool, &theTables->gainAmpTable);
+   	 tLookupTable_init (DelayDigitalModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    DelayDigitalModule->gainAmpTable = DelayDigitalModule->mempool->leaf->gainAmpTable;
+    DelayDigitalModule->gainAmpTable = theTables->gainAmpTable;
 
     DelayDigitalModule->header.moduleType = ModuleTypeDelayDigitalModule;
 
-    if(m->leaf->delayTimeTable == NULL)
+    if(theTables->delayTimeTable == NULL)
     {
-        tLookupTable_create(&m->leaf->mempool, &m->leaf->delayTimeTable);
-        tLookupTable_init(m->leaf, m->leaf->delayTimeTable,  0.0f, 1000.0f, 200.0f, 64);
+        tLookupTable_create(&m->leaf->mempool, &theTables->delayTimeTable);
+        tLookupTable_init(m->leaf, theTables->delayTimeTable,  0.0f, 1000.0f, 200.0f, DELAY_TIME_TABLE_SIZE);
     }
-    DelayDigitalModule->delayTimeTable = m->leaf->delayTimeTable;
+    DelayDigitalModule->delayTimeTable = theTables->delayTimeTable;
 #ifndef __cplusplus
     for (int i = 0; i < DelayDigitalNumParams; i++)
     {

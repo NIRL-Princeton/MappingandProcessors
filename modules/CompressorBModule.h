@@ -45,8 +45,8 @@ typedef struct _tCompressorBModule {
 typedef _tCompressorBModule* tCompressorBModule;
 
 //init module
-void tCompressorBModule_init(void** const c, float* const params, float id, LEAF* const leaf);
-void tCompressorBModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool);
+void tCompressorBModule_init(void** const c, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tCompressorBModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tCompressorBModule_free(void** const c);
 
 void tCompressorBModule_tick (tCompressorBModule const c);

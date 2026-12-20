@@ -51,8 +51,8 @@ typedef struct _tBitCrushModule {
 typedef _tBitCrushModule* tBitCrushModule;
 
 //init module
-void tBitCrushModule_init(void** const c, float* const params, float id, LEAF* const leaf);
-void tBitCrushModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool);
+void tBitCrushModule_init(void** const c, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tBitCrushModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tBitCrushModule_free(void** const c);
 
 void tBitCrushModule_tick (tBitCrushModule const c);

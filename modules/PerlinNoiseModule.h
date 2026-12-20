@@ -41,8 +41,8 @@ typedef struct _tPerlNoiseModule
 typedef _tPerlNoiseModule* tPerlNoiseModule;
 
 //init module
-void tPerlNoiseModule_init(void** const perlNoise, float* const params, float id, LEAF* const leaf);
-void tPerlNoiseModule_initToPool(void** const perlNoise, float* const params, float id, tMempool** const mempool, tLookupTable* const table);
+void tPerlNoiseModule_init(void** const perlNoise, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tPerlNoiseModule_initToPool(void** const perlNoise, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tPerlNoiseModule_free(void** const perlNoise);
 void tPerlNoiseModule_setParameter(tPerlNoiseModule const perlNoise, PerlNosParams param_type, float input);
 // Modulatable setters

@@ -8,9 +8,9 @@
 #include <assert.h>
 //#include <iostream>
 #include "string.h"
-void tEnvModule_init (void** const env, float* params, float id, LEAF* const leaf)
+void tEnvModule_init (void** const env, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tEnvModule_initToPool (env, params, id, &leaf->mempool);
+    tEnvModule_initToPool (env, params, id, &leaf->mempool, theTables);
 }
 
 void tEnvModule_free (void** const env)
@@ -118,7 +118,7 @@ void tEnvModule_setParameter (tEnvModule const env, int parameter_id, float inpu
     }
 }
 
-void tEnvModule_initToPool (void** const env, float* const params, float id, tMempool** const mempool)
+void tEnvModule_initToPool (void** const env, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tEnvModule* EnvModule = (_tEnvModule*) (*env = (_tEnvModule*) mpool_alloc (sizeof (_tEnvModule), m));
@@ -129,23 +129,22 @@ void tEnvModule_initToPool (void** const env, float* const params, float id, tMe
 
     EnvModule->header.uniqueID = id;
 
-    if ((*mempool)->leaf->decayExpBuffer == NULL)
+    if (theTables->decayExpBuffer == NULL)
     {
 		// exponential decay buffer falling from 1 to
-    	tLookupTable_create (&m, &(*mempool)->leaf->decayExpBuffer);
-    	tLookupTable_init ((*mempool)->leaf, (*mempool)->leaf->decayExpBuffer, 0.0001f, 20000.f, 4000.f, DECAY_EXP_BUFFER_SIZE);
-		LEAF_generate_exp ((*mempool)->leaf->decayExpBuffer->table, 0.001f, 0.0f, 1.0f, -0.0008f, DECAY_EXP_BUFFER_SIZE);
+    	tLookupTable_create (&m, &theTables->decayExpBuffer);
+    	tLookupTable_init (m->leaf, theTables->decayExpBuffer, 0.0001f, 20000.f, 4000.f, DECAY_EXP_BUFFER_SIZE);
+		LEAF_generate_exp (theTables->decayExpBuffer->table, 0.001f, 0.0f, 1.0f, -0.0008f, DECAY_EXP_BUFFER_SIZE);
     }
-    tADSRT_set (&EnvModule->theEnv, 1.0f, 1000.0f, 1.0f, 1000.0f, (*mempool)->leaf->decayExpBuffer->table, DECAY_EXP_BUFFER_SIZE, (*mempool)->leaf);
+    tADSRT_set (&EnvModule->theEnv, 1.0f, 1000.0f, 1.0f, 1000.0f, theTables->decayExpBuffer->table, DECAY_EXP_BUFFER_SIZE, m->leaf);
 	tADSRT_setSampleRate (&EnvModule->theEnv, m->leaf->sampleRate);
 	//EnvModule->header.setterFunctions[EnvEventWatchFlag] = (tSetter) &tEnvModule_onNoteOn;
-    if ((*mempool)->leaf->envTimeTable == NULL)
+    if (theTables->envTimeTable == NULL)
     {
-        tLookupTable_create (&m, &(*mempool)->leaf->envTimeTable);
-        tLookupTable_init ((*mempool)->leaf, (*mempool)->leaf->envTimeTable, 0.0001f, 20000.f, 4000.f, 2048);
+        tLookupTable_create (&m, &theTables->envTimeTable);
+        tLookupTable_init (m->leaf, theTables->envTimeTable, 0.0001f, 20000.f, 4000.f, ENV_TIME_TABLE_SIZE);
     }
-    EnvModule->envTimeTable = (*mempool)->leaf->envTimeTable;
-    //tEnvModule_setTimeScalingTableLocation (EnvModule, (*mempool)->leaf->envTimeTable->table, 2048);
+    EnvModule->envTimeTable = theTables->envTimeTable;
 
     EnvModule->header.moduleType = ModuleTypeEnvModule;
 #ifndef __cplusplus

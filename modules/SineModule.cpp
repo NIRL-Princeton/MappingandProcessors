@@ -9,9 +9,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tSineModule_init(void** const osc, float* params, float id, LEAF* const leaf)
+void tSineModule_init(void** const osc, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tSineModule_initToPool(osc, params, id, &leaf->mempool);
+    tSineModule_initToPool(osc, params, id, &leaf->mempool, theTables);
 }
 
 void tSineModule_setParameter(tSineModule osc, SineParams param_type, float input)
@@ -55,7 +55,7 @@ void tSineModule_setParameter(tSineModule osc, SineParams param_type, float inpu
 	}
 }
 
-void tSineModule_initToPool(void** const osc, float* const param, float id, tMempool** const mempool)
+void tSineModule_initToPool(void** const osc, float* const param, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tSineModule* SineModule = (_tSineModule*) (*osc = (_tSineModule*) mpool_alloc (sizeof (_tSineModule), m));
@@ -69,26 +69,24 @@ void tSineModule_initToPool(void** const osc, float* const param, float id, tMem
     SineModule->sr = m->leaf->sampleRate;
     SineModule->freqOffset = 0.0f;
     SineModule->finalFreq = 0.0f;
-    //tRamp_init(SineModule->mempool->leaf, (tRamp*)&SineModule->pitchSmooth, 1.0f, 1);
 
-    //tCycle_create (mempool, &SineModule->theSine);
     tCycle_init   (SineModule->mempool->leaf, &SineModule->theSine);
 
-    if (SineModule->mempool->leaf->mtofTable == NULL)
+    if (theTables->mtofTable == NULL)
     {
-   	 tLookupTable_create(&SineModule->mempool, &SineModule->mempool->leaf->mtofTable);
-   	 tLookupTable_init (SineModule->mempool->leaf, SineModule->mempool->leaf->mtofTable, 0.f, 0.f, 0.f, 16384);
-   	 LEAF_generate_mtof (SineModule->mempool->leaf->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, 16384);
+   	 tLookupTable_create(&SineModule->mempool, &theTables->mtofTable);
+   	 tLookupTable_init (SineModule->mempool->leaf, theTables->mtofTable, 0.f, 0.f, 0.f, MTOF_TABLE_SIZE);
+   	 LEAF_generate_mtof (theTables->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, MTOF_TABLE_SIZE);
     }
-    SineModule->mtofTable = SineModule->mempool->leaf->mtofTable;
+    SineModule->mtofTable = theTables->mtofTable;
 
-    if (SineModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-   	 tLookupTable_create(&SineModule->mempool, &SineModule->mempool->leaf->gainAmpTable);
- 	 tLookupTable_init (SineModule->mempool->leaf, SineModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+   	 tLookupTable_create(&SineModule->mempool, &theTables->gainAmpTable);
+ 	 tLookupTable_init (SineModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
 
-    SineModule->gainAmpTable = SineModule->mempool->leaf->gainAmpTable;
+    SineModule->gainAmpTable = theTables->gainAmpTable;
 
 
     SineModule->header.moduleType = ModuleTypeSineModule;

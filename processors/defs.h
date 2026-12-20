@@ -20,6 +20,7 @@
 extern "C" {
 #endif
 #include <stdint.h>
+#include "leaf.h"
 // Universal smoothing time in ms for knobs
 #define SMOOTH_TIME_MS 15.f
     #define SMOOTH_SLOPE_MULTIPLIER 1.0f
@@ -107,6 +108,38 @@ typedef struct ModuleHeader {
     ATOMIC_FLOAT inputs[1];
     ATOMIC_FLOAT outputs[1];
 } ModuleHeader;
+
+
+typedef struct LeafModuleTableCollection {
+    tLookupTable* lfoRateTable;
+    tLookupTable* mtofTable;
+    tLookupTable* ftomTable;
+    tLookupTable* envTimeTable;
+    tLookupTable* resTable;
+    tLookupTable* glideTimeTable;
+    tLookupTable* gainAmpTable;
+    tLookupTable* decayExpBuffer;
+    tLookupTable* filtFreqTable;
+    tLookupTable* delayTimeTable;
+    tLookupTable* WCShaperTable;
+    tLookupTable* WCShaperTableO;
+    tLookupTable* WCShaperTableE;
+} LeafModuleTableCollection;
+
+#define LFO_RATE_TABLE_SIZE 2048
+#define MTOF_TABLE_SIZE 2048
+#define FTOM_TABLE_SIZE 2048
+#define ENV_TIME_TABLE_SIZE 2048
+#define RES_TABLE_SIZE 2048
+#define GLIDE_TIME_TABLE_SIZE 2048
+#define GAIN_AMP_TABLE_SIZE 2048
+#define DECAY_EXP_BUFFER_SIZE 2048
+#define FILT_FREQ_TABLE_SIZE 2048
+#define DELAY_TIME_TABLE_SIZE 64
+#define WC_SHAPER_TABLE_SIZE 2048
+#define WC_SHAPER_TABLE_O_SIZE 2048
+#define WC_SHAPER_TABLE_E_SIZE 2048
+
 
 #ifdef __cplusplus
 }

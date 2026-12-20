@@ -32,8 +32,8 @@ typedef struct _tSimpNoiseModule
 typedef _tSimpNoiseModule* tSimpNoiseModule;
 
 //init module
-void tSimpNoiseModule_init(void** const simpNoise, float* const params, float id, LEAF* const leaf);
-void tSimpNoiseModule_initToPool(void** const simpNoise, float* const params, float id, tMempool** const mempool);
+void tSimpNoiseModule_init(void** const simpNoise, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tSimpNoiseModule_initToPool(void** const simpNoise, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tSimpNoiseModule_free(void** const simpNoise);
 void tSimpNoiseModule_setParameter(tSimpNoiseModule const simpNoise, SimpNosParams param_type,float input);
 // Modulatable setters

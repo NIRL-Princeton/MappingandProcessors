@@ -65,8 +65,8 @@ typedef struct _tSampleAndHoldModule
 typedef _tSampleAndHoldModule* tSampleAndHoldModule;
 
 //init module
-void tSampleAndHoldModule_init(void** const sampHold, float* const params, float id, LEAF* const leaf);
-void tSampleAndHoldModule_initToPool(void** const sampHold, float* const params, float id, tMempool** const mempool);
+void tSampleAndHoldModule_init(void** const sampHold, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tSampleAndHoldModule_initToPool(void** const sampHold, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tSampleAndHoldModule_free(void** const sampHold);
 void tSampleAndHoldModule_setParameter(tSampleAndHoldModule const sampHold, SampHoldParams param_type, float input);
 

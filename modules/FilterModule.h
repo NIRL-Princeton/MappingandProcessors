@@ -88,8 +88,8 @@ typedef struct _tFiltModule {
 typedef _tFiltModule* tFiltModule;
 
 //init module
-void tFiltModule_init(void** const filt, float* const params, float id, LEAF* const leaf);
-void tFiltModule_initToPool(void** const filt, float* const params, float id, tMempool** const mempool, tLookupTable* resTable);
+void tFiltModule_init(void** const filt, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tFiltModule_initToPool(void** const filt, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 
 void tFiltModule_free(void** const filt);
 float dbToATableLookupFunction(float const in, float const sizeMinusOne, float* const tableAddress);

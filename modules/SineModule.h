@@ -26,15 +26,6 @@ typedef struct _tSineModule {
     ModuleHeader header;
 
     tCycle theSine;
-
-    // float fine;
-    // float harmonicMultiplier;
-    // float pitchOffset;
-    // float freqOffset;
-    // tRamp pitchSmooth;
-    // float octaveOffset;
-    // float inputNote;
-    // float finalFreq;
     float note;
     float pitchFine;
     float harmonicMultiplier;
@@ -46,10 +37,6 @@ typedef struct _tSineModule {
     tLookupTable* mtofTable;
     float sr;
     float invSr;
-    // int hStepped;
-    // int pStepped;
-    // int syncMode;
-    //int portaType;
 
     tMempool* mempool;
 } _tSineModule;
@@ -57,8 +44,8 @@ typedef struct _tSineModule {
 typedef _tSineModule* tSineModule;
 
 //init module
-void tSineModule_init(void** const osc, float* const params, float id, LEAF* const leaf);
-void tSineModule_initToPool(void** const osc, float* const params, float id, tMempool** const mempool);
+void tSineModule_init(void** const osc, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tSineModule_initToPool(void** const osc, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tSineModule_free(void** const osc);
 void tSineModule_setParameter(tSineModule const osc, SineParams param_type, float input);
 // Modulatable setters

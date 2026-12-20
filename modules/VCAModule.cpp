@@ -10,9 +10,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tVCAModule_init(void** const VCA, float* params, float id, LEAF* const leaf)
+void tVCAModule_init(void** const VCA, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tVCAModule_initToPool(VCA, params, id, &leaf->mempool);
+    tVCAModule_initToPool(VCA, params, id, &leaf->mempool, theTables);
 }
 
 void tVCAModule_blankFunction (tVCAModule const VCA, float freq)
@@ -22,7 +22,7 @@ void tVCAModule_blankFunction (tVCAModule const VCA, float freq)
 
 
 
-void tVCAModule_initToPool(void** const VCA, float* const params, float id, tMempool** const mempool)
+void tVCAModule_initToPool(void** const VCA, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tVCAModule* VCAModule = (_tVCAModule*) ( *VCA = (_tVCAModule*) mpool_alloc(sizeof(_tVCAModule), m));
@@ -44,12 +44,12 @@ void tVCAModule_initToPool(void** const VCA, float* const params, float id, tMem
     VCAModule->header.moduleType = ModuleTypeVCAModule;
     VCAModule->external_offset = 0.0f;
 
-    if (m->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-        tLookupTable_create(&m->leaf->mempool, &m->leaf->gainAmpTable);
-        tLookupTable_init (m->leaf, m->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+        tLookupTable_create(&m->leaf->mempool, &theTables->gainAmpTable);
+        tLookupTable_init (m->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    VCAModule->gainAmpTable = m->leaf->gainAmpTable;
+    VCAModule->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < VCANumParams; i++)
     {

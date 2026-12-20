@@ -12,14 +12,14 @@
 
 /* init() ensures that the resTable has been initialized and calls initToPool() with the mempool
  * associated with the LEAF instance passed into it. No changes needed here. */
-void tTemplateModule_init(void** const template_, float* params, float id, LEAF* const leaf) {
+void tTemplateModule_init(void** const template_, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables) {
 
-    tTemplateModule_initToPool(template_, params, id, &leaf->mempool;
+    tTemplateModule_initToPool(template_, params, id, &leaf->mempool, theTables);
 }
 
 /* initToPool() are the functions that initialize your module. init() will call initToPool() with the default
  * values, but a user can call initToPool() directly to specify the mempool */
-void tTemplateModule_initToPool(void** const template_, float* const params, float id, tMempool** const mempool)
+void tTemplateModule_initToPool(void** const template_, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables) {
 {
     tMempool* m = *mempool;
     _tTemplateModule* TemplateModule =(_tTemplateModule *) ( *template_ = (_tTemplateModule*) mpool_alloc(sizeof(_tTemplateModule), m));

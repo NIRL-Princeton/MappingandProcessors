@@ -8,9 +8,9 @@
 #include <assert.h>
 //#include <iostream>
 #include "string.h"
-void tControlModule_init (void** const ctl, float* params, float id, LEAF* const leaf)
+void tControlModule_init (void** const ctl, float* params, float id, LEAF* const leaf,  LeafModuleTableCollection* theTables)
 {
-    tControlModule_initToPool (ctl, params, id, &leaf->mempool);
+    tControlModule_initToPool (ctl, params, id, &leaf->mempool, theTables);
 }
 
 void tControlModule_free (void** const ctl)
@@ -67,7 +67,7 @@ void tControlModule_setParameter (tControlModule const ctl, int parameter_id, fl
     }
 }
 
-void tControlModule_initToPool (void** const ctl, float* const params, float id, tMempool** const mempool)
+void tControlModule_initToPool (void** const ctl, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tControlModule* CtlModule = (_tControlModule*) (*ctl = (_tControlModule*) mpool_alloc (sizeof (_tControlModule), m));

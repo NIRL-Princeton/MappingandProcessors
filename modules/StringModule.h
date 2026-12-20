@@ -53,8 +53,8 @@ typedef struct _tStringModule {
 typedef _tStringModule* tStringModule;
 void tStringModule_tick (tStringModule const filt);
 //init module
-void tStringModule_init(void** const module, float* const params, float id, LEAF* const leaf);
-void tStringModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool);
+void tStringModule_init(void** const module, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tStringModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tStringModule_free(void** const env);
 //init processors
 // Non-modulatable setters for tStringModule

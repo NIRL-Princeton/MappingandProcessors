@@ -3,9 +3,9 @@
 #include <assert.h>
 #include <string.h>
 
-void tMIDIPitchControlModule_init(void** const ctl, float* params, float id, LEAF* const leaf)
+void tMIDIPitchControlModule_init(void** const ctl, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tMIDIPitchControlModule_initToPool(ctl, params, id, &leaf->mempool);
+    tMIDIPitchControlModule_initToPool(ctl, params, id, &leaf->mempool, theTables);
 }
 
 void tMIDIPitchControlModule_free(void** const ctl)
@@ -49,7 +49,7 @@ void tMIDIPitchControlModule_setParameter(tMIDIPitchControlModule const ctl, int
 }
 
 void tMIDIPitchControlModule_initToPool(void** const ctl, float* const params, float id,
-                                       tMempool** const mempool)
+                                       tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* pool = *mempool;
     _tMIDIPitchControlModule* module = (_tMIDIPitchControlModule*)(*ctl =

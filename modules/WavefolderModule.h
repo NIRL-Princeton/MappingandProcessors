@@ -32,8 +32,8 @@ typedef struct _tWavefolderModule {
 
 typedef _tWavefolderModule* tWavefolderModule;
 
-void tWavefolderModule_init(void** const module, float* const params, float id, LEAF* const leaf);
-void tWavefolderModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool);
+void tWavefolderModule_init(void** const module, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tWavefolderModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tWavefolderModule_free(void** const module);
 void tWavefolderModule_tick(tWavefolderModule const module);
 void tWavefolderModule_setParameter(tWavefolderModule const module, int parameter_id, float input);

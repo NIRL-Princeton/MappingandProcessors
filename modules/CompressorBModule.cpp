@@ -8,9 +8,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tCompressorBModule_init(void** const c, float* params, float id, LEAF* const leaf)
+void tCompressorBModule_init(void** const c, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tCompressorBModule_initToPool(c, params, id, &leaf->mempool);
+    tCompressorBModule_initToPool(c, params, id, &leaf->mempool, theTables);
 }
 
 
@@ -77,7 +77,7 @@ void tCompressorBModule_setParameter(tCompressorBModule const  c, int parameter_
 }
 
 
-void tCompressorBModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool)
+void tCompressorBModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
 
@@ -96,12 +96,12 @@ void tCompressorBModule_initToPool(void** const c, float* const params, float id
 
     CompressorBModule->header.uniqueID = id;
 
-    if (CompressorBModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-   	 tLookupTable_create(&CompressorBModule->mempool, &CompressorBModule->mempool->leaf->gainAmpTable);
-   	 tLookupTable_init (CompressorBModule->mempool->leaf, CompressorBModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+   	 tLookupTable_create(&CompressorBModule->mempool, &theTables->gainAmpTable);
+   	 tLookupTable_init (CompressorBModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    CompressorBModule->gainAmpTable = CompressorBModule->mempool->leaf->gainAmpTable;
+    CompressorBModule->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < CompressorBNumParams; i++)
     {

@@ -7,8 +7,8 @@
 #include "string.h"
 // lagrange and tape delay
 
-void tDelayModule_init(void** const delay, float* params, float id, LEAF* const leaf) {
-    tDelayModule_initToPool(delay, params, id, &leaf->mempool);
+void tDelayModule_init(void** const delay, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables){
+    tDelayModule_initToPool(delay, params, id, &leaf->mempool, theTables);
 }
 
 // float dbToATableLookupFunction(float const in, float const sizeMinusOne, float* const tableAddress)
@@ -36,7 +36,7 @@ void tDelayModule_setGain(tDelayModule const delay, float const gain)
 
 }
 
-void tDelayModule_initToPool(void** const delay, float* const params, float id, tMempool** const mempool)
+void tDelayModule_initToPool(void** const delay, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tDelayModule* DelayModule =(_tDelayModule *) ( *delay = (_tDelayModule*) mpool_alloc(sizeof(_tDelayModule), m));
@@ -56,48 +56,16 @@ void tDelayModule_initToPool(void** const delay, float* const params, float id, 
     tSVF_init(m->leaf,&DelayModule->hp, SVFTypeHighpass, 20.f, .7f);
     tHighpass_init(m->leaf,&DelayModule->shaperHp, 20.0f);
     tFeedbackLeveler_init(m->leaf,&DelayModule->feedbackControl, .99f, 0.01f, 0.125f, 0);
-    //tLagrangeDelay_create(mempool,DelayModule->theDelay (tLagrangeDelay**)&DelayModule->theDelay);
-    //tLagrangeDelay_init(m->leaf,(tLagrangeDelay*)DelayModule->theDelay, 0.0f, 100000.f);
 
-    // switch(type)
-    // {
-    //     case DelayTypeDelay:
-    //         tDelay_create(mempool, (tDelay**)&DelayModule->theDelay);
-    //         tDelay_init(m->leaf,(tDelay*)DelayModule->theDelay, 10000.0f, 0.5f);
-    //     case DelayTypeLinear:
-    //         tLinearDelay_create(mempool, (tLinearDelay**)&DelayModule->theDelay);
-    //         tLinearDelay_init(m->leaf,(tLinearDelay*)DelayModule->theDelay, 10000.0f, 0.5f);
-    //     case DelayTypeHermite:
-    //         tHermiteDelay_create(mempool, (tHermiteDelay**)&DelayModule->theDelay);
-    //         tHermiteDelay_init(m->leaf,(tHermiteDelay*)DelayModule->theDelay, 10000.0f, 0.5f);
-    //     case DelayTypeLagrange:
-    //         tLagrangeDelay_create(mempool, (tLagrangeDelay**)&DelayModule->theDelay);
-    //         tLagrangeDelay_init(m->leaf,(tLagrangeDelay*)DelayModule->theDelay, 10000.0f, 0.5f);
-    //     case DelayTypeAllpass:
-    //         tAllpassDelay_create(mempool, (tAllpassDelay**)&DelayModule->theDelay);
-    //         tAllpassDelay_init(m->leaf,(tAllpassDelay*)DelayModule->theDelay, 10000.0f, 0.5f);
-    //     case DelayTypeTape:
-    //         tTapeDelay_create(mempool, (tTapeDelay**)&DelayModule->theDelay);
-    //         tTapeDelay_init(m->leaf,(tTapeDelay*)DelayModule->theDelay, 10000.0f, 0.5f);
-    //     default:
-    //         break;
-    // }
-
-    if (DelayModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-   	 tLookupTable_create(&DelayModule->mempool, &DelayModule->mempool->leaf->gainAmpTable);
-   	 tLookupTable_init (DelayModule->mempool->leaf, DelayModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+   	 tLookupTable_create(&DelayModule->mempool, &theTables->gainAmpTable);
+   	 tLookupTable_init (DelayModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    DelayModule->gainAmpTable = DelayModule->mempool->leaf->gainAmpTable;
+    DelayModule->gainAmpTable = theTables->gainAmpTable;
 
     DelayModule->header.moduleType = ModuleTypeDelayModule;
-    /*
-    if(m->leaf->delayTimeTable == NULL)
-    {
-        tLookupTable_create(&m->leaf->mempool, &m->leaf->delayTimeTable);
-        tLookupTable_init(m->leaf, m->leaf->delayTimeTable,  0.0f, 2250.0f, 200.0f, 2048);
-    }
-    */
+
 #ifndef __cplusplus
     for (int i = 0; i < DelayNumParams; i++)
     {

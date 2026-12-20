@@ -8,9 +8,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tBitCrushModule_init(void** const c, float* params, float id, LEAF* const leaf)
+void tBitCrushModule_init(void** const c, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tBitCrushModule_initToPool(c, params, id, &leaf->mempool);
+    tBitCrushModule_initToPool(c, params, id, &leaf->mempool, theTables);
 }
 
 
@@ -99,7 +99,7 @@ void tBitCrushModule_setParameter(tBitCrushModule const  c, int parameter_id, fl
 }
 
 
-void tBitCrushModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool)
+void tBitCrushModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
 
@@ -116,13 +116,15 @@ void tBitCrushModule_initToPool(void** const c, float* const params, float id, t
     BitCrushModule->outputGain = 1.0f;
     BitCrushModule->offset = 0.0f;
     BitCrushModule->header.uniqueID = id;
+    BitCrushModule->wet = 1.0f;
+    BitCrushModule->dry = 0.0f;
 
-    if (BitCrushModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-   	 tLookupTable_create(&BitCrushModule->mempool, &BitCrushModule->mempool->leaf->gainAmpTable);
-   	 tLookupTable_init (BitCrushModule->mempool->leaf, BitCrushModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+   	 tLookupTable_create(&BitCrushModule->mempool, &theTables->gainAmpTable);
+   	 tLookupTable_init (BitCrushModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    BitCrushModule->gainAmpTable = BitCrushModule->mempool->leaf->gainAmpTable;
+    BitCrushModule->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < BitCrushNumParams; i++)
     {

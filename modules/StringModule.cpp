@@ -4,9 +4,9 @@
 #include "StringModule.h"
 #include "string.h"
 
-void tStringModule_init(void** const module, float* params, float id, LEAF* const leaf)
+void tStringModule_init(void** const module, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tStringModule_initToPool(module, params, id, &leaf->mempool);
+    tStringModule_initToPool(module, params, id, &leaf->mempool, theTables);
 }
 
 void tStringModule_free(void** const mod)
@@ -15,7 +15,7 @@ void tStringModule_free(void** const mod)
     tSimpleLivingString3_free(&module->theString);
     mpool_free((char*)module, module->mempool);
 }
-void tStringModule_initToPool(void** const s, float* const params, float id, tMempool** const mempool)
+void tStringModule_initToPool(void** const s, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tStringModule* module = (_tStringModule *)(*s = (_tStringModule*) mpool_alloc(sizeof(_tStringModule), m));

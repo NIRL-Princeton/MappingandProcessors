@@ -32,8 +32,8 @@ typedef struct _tNonlinearShaperModule {
 
 typedef _tNonlinearShaperModule* tNonlinearShaperModule;
 
-void tNonlinearShaperModule_init(void** const module, float* const params, float id, LEAF* const leaf);
-void tNonlinearShaperModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool);
+void tNonlinearShaperModule_init(void** const module, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tNonlinearShaperModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tNonlinearShaperModule_free(void** const module);
 void tNonlinearShaperModule_tick(tNonlinearShaperModule const module);
 void tNonlinearShaperModule_setParameter(tNonlinearShaperModule const module, int parameter_id, float input);

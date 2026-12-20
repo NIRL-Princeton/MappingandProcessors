@@ -10,9 +10,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tOscHQModule_init(void** const osc, float* params, float id, LEAF* const leaf)
+void tOscHQModule_init(void** const osc, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tOscHQModule_initToPool(osc, params, id, &leaf->mempool);
+    tOscHQModule_initToPool(osc, params, id, &leaf->mempool, theTables);
 }
 
 void tOscHQModule_setType (tOscHQModule const osc, int type)
@@ -111,7 +111,7 @@ void tOscHQModule_setParameter(tOscHQModule const osc, OscHQParamID param_type,f
 	}
 }
 
-void tOscHQModule_initToPool(void** const osc, float* const param, float id, tMempool** const mempool)
+void tOscHQModule_initToPool(void** const osc, float* const param, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tOscHQModule* OscModule = (_tOscHQModule*) (*osc = (_tOscHQModule*) mpool_alloc (sizeof (_tOscHQModule), m));
@@ -152,20 +152,20 @@ void tOscHQModule_initToPool(void** const osc, float* const param, float id, tMe
 
     OscModule->header.moduleType = ModuleTypeOscHQModule;
 
-     if (OscModule->mempool->leaf->gainAmpTable == NULL)
+     if (theTables->gainAmpTable == NULL)
      {
-    	 tLookupTable_create(&OscModule->mempool, &OscModule->mempool->leaf->gainAmpTable);
-    	 tLookupTable_init (OscModule->mempool->leaf, OscModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+    	 tLookupTable_create(&OscModule->mempool, &theTables->gainAmpTable);
+    	 tLookupTable_init (OscModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
      }
-     OscModule->gainAmpTable = OscModule->mempool->leaf->gainAmpTable;
+     OscModule->gainAmpTable = theTables->gainAmpTable;
 
-     if (OscModule->mempool->leaf->mtofTable == NULL)
+     if (theTables->mtofTable == NULL)
      {
-    	 tLookupTable_create(&OscModule->mempool, &OscModule->mempool->leaf->mtofTable);
-    	 tLookupTable_init (OscModule->mempool->leaf, OscModule->mempool->leaf->mtofTable, 0.f, 0.f, 0.f, 16384);
-    	 LEAF_generate_mtof (OscModule->mempool->leaf->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, 16384);
+    	 tLookupTable_create(&OscModule->mempool, &theTables->mtofTable);
+    	 tLookupTable_init (OscModule->mempool->leaf, theTables->mtofTable, 0.f, 0.f, 0.f, MTOF_TABLE_SIZE);
+    	 LEAF_generate_mtof (theTables->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, MTOF_TABLE_SIZE);
      }
-     OscModule->mtofTable = OscModule->mempool->leaf->mtofTable;
+     OscModule->mtofTable = theTables->mtofTable;
 
 
 

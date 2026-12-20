@@ -28,8 +28,8 @@ typedef struct _tTubeDistortion2Module {
 
 typedef _tTubeDistortion2Module* tTubeDistortion2Module;
 
-void tTubeDistortion2Module_init(void** const module, float* const params, float id, LEAF* const leaf);
-void tTubeDistortion2Module_initToPool(void** const module, float* const params, float id, tMempool** const mempool);
+void tTubeDistortion2Module_init(void** const module, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tTubeDistortion2Module_initToPool(void** const module, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tTubeDistortion2Module_free(void** const module);
 void tTubeDistortion2Module_tick(tTubeDistortion2Module const module);
 void tTubeDistortion2Module_setParameter(tTubeDistortion2Module const module, int parameter_id, float input);

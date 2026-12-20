@@ -48,8 +48,8 @@ typedef struct _tWCOsc2Module {
 
 typedef _tWCOsc2Module* tWCOsc2Module;
 
-void tWCOsc2Module_init(void** const osc, float* const params, float id, LEAF* const leaf);
-void tWCOsc2Module_initToPool(void** const osc, float* const params, float id, tMempool** const mempool);
+void tWCOsc2Module_init(void** const osc, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tWCOsc2Module_initToPool(void** const osc, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tWCOsc2Module_free(void** const osc);
 void tWCOsc2Module_setParameter(tWCOsc2Module const osc, WCOsc2Params param_type, float input);
 void tWCOsc2Module_tick(tWCOsc2Module const osc);

@@ -12,13 +12,9 @@
 #include "string.h"
 
 
-void tFiltModule_init(void** const filt, float* params, float id, LEAF* const leaf) {
-	if(leaf->resTable == NULL)
-	{
-		tLookupTable_create(&leaf->mempool,&leaf->resTable);
-		tLookupTable_init(leaf, leaf->resTable,  0.0f, 10.0f, 0.5f, 2048);
-	}
-    tFiltModule_initToPool(filt, params, id, &leaf->mempool, leaf->resTable);
+void tFiltModule_init(void** const filt, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables){
+
+    tFiltModule_initToPool(filt, params, id, &leaf->mempool, theTables);
 }
 
 // float dbToATableLookupFunction(float const in, float const sizeMinusOne, float* const tableAddress)
@@ -253,7 +249,7 @@ static void tFiltModule_resetNonlinearState(tFiltModule const filt, uint32_t con
 }
 
 
-void tFiltModule_initToPool(void** const filt, float* const params, float id, tMempool** const mempool, tLookupTable* resTable)
+void tFiltModule_initToPool(void** const filt, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tFiltModule* FiltModule =(_tFiltModule *) ( *filt = (_tFiltModule*) mpool_alloc(sizeof(_tFiltModule), m));
@@ -262,7 +258,6 @@ void tFiltModule_initToPool(void** const filt, float* const params, float id, tM
 
 #endif
     FiltModule->header.uniqueID = id;
-    //CPPDEREF FiltModule->params[FiltAudioInput] = 0.0f;
     FiltModule->mempool = m;
     FiltModule->gain = 1.0f;
     FiltModule->gainKnob = 1.0f;
@@ -272,37 +267,14 @@ void tFiltModule_initToPool(void** const filt, float* const params, float id, tM
     FiltModule->inputNote = 0.0f;
     FiltModule->invSr = m->leaf->invSampleRate;
     FiltModule->sr = m->leaf->sampleRate;
-	FiltModule->resTable = resTable;
+
     FiltModule->mix = 1.0f; //currently the mix sliders aren't attached
-    // for (int type = 0; type < FiltNumTypes; ++type)
-    //     FiltModule->filters[type] = NULL;
 
     tSlopeRamp_init(m->leaf, &FiltModule->gainSmoother, SMOOTH_SLOPE_MULTIPLIER * TEN_DB_AMPLITUDE, 1.f);
     tSlopeRamp_init(m->leaf, &FiltModule->cutoffSmoother, SMOOTH_SLOPE_MULTIPLIER * 20000.f, 1000.0f);
     tSlopeRamp_init(m->leaf, &FiltModule->keyFollowSmoother, SMOOTH_SLOPE_MULTIPLIER, 0.f);
     tSlopeRamp_init(m->leaf, &FiltModule->qSmoother, SMOOTH_SLOPE_MULTIPLIER, 0.5f);
     tSlopeRamp_init(m->leaf, &FiltModule->mixSmoother, SMOOTH_SLOPE_MULTIPLIER, 1.0f);
-
-    // tSVF_create(mempool, (tSVF**)&FiltModule->filters[FiltTypeLowpass]);
-    // tSVF_init(m->leaf, (tSVF*)FiltModule->filters[FiltTypeLowpass], SVFTypeLowpass, 10000.0f, 0.5f);
-    // tSVF_create(mempool, (tSVF**)&FiltModule->filters[FiltTypeHighpass]);
-    // tSVF_init(m->leaf, (tSVF*)FiltModule->filters[FiltTypeHighpass], SVFTypeHighpass, 100.0f, 0.5f);
-    // tSVF_create(mempool, (tSVF**)&FiltModule->filters[FiltTypeBandpass]);
-    // tSVF_init(m->leaf, (tSVF*)FiltModule->filters[FiltTypeBandpass], SVFTypeBandpass, 100.0f, 0.5f);
-    // tDiodeFilter_create(mempool, (tDiodeFilter**)&FiltModule->filters[FiltTypeDiodeLowpass]);
-    // tDiodeFilter_init(m->leaf, (tDiodeFilter*)FiltModule->filters[FiltTypeDiodeLowpass], 10000.0f, 0.5f);
-    // tFiltModule_resetNonlinearState(FiltModule, FiltTypeDiodeLowpass);
-    // tVZFilterBell_create(mempool, (tVZFilterBell**)&FiltModule->filters[FiltTypePeak]);
-    // tVZFilterBell_init(m->leaf, (tVZFilterBell*)FiltModule->filters[FiltTypePeak], 100.0f, 0.5f, 1.0f);
-    // tVZFilterHS_create(mempool, (tVZFilterHS**)&FiltModule->filters[FiltTypeHighShelf]);
-    // tVZFilterHS_init(m->leaf, (tVZFilterHS*)FiltModule->filters[FiltTypeHighShelf], 100.0f, 0.5f, 1.0f);
-    // tVZFilterLS_create(mempool, (tVZFilterLS**)&FiltModule->filters[FiltTypeLowShelf]);
-    // tVZFilterLS_init(m->leaf, (tVZFilterLS*)FiltModule->filters[FiltTypeLowShelf], 100.0f, 0.5f, 1.0f);
-    // tVZFilterBR_create(mempool, (tVZFilterBR**)&FiltModule->filters[FiltTypeNotch]);
-    // tVZFilterBR_init(m->leaf, (tVZFilterBR*)FiltModule->filters[FiltTypeNotch], 100.0f, 0.5f);
-    // tLadderFilter_create(mempool, (tLadderFilter**)&FiltModule->filters[FiltTypeLadderLowpass]);
-    // tLadderFilter_init(m->leaf, (tLadderFilter*)FiltModule->filters[FiltTypeLadderLowpass], 100.0f, 0.5f);
-    // tFiltModule_resetNonlinearState(FiltModule, FiltTypeLadderLowpass);
 
     tSVF_init(m->leaf, &FiltModule->lowPassFilter, SVFTypeLowpass, 10000.0f, 0.5f);
     tSVF_init(m->leaf, &FiltModule->highPassFilter, SVFTypeHighpass, 100.0f, 0.5f);
@@ -317,53 +289,43 @@ void tFiltModule_initToPool(void** const filt, float* const params, float id, tM
     tLadderFilter_init(m->leaf, &FiltModule->ladderFilter, 100.0f, 0.5f);
     tFiltModule_resetNonlinearState(FiltModule, FiltTypeLadderLowpass);
 
-    /*
-    tLookupTable_create(&FiltModule->mempool, &FiltModule->mtofTable);
-    tLookupTable_init (FiltModule->mempool->leaf, FiltModule->mtofTable, 0.f, 0.f, 0.f, 16384);
-    LEAF_generate_mtof (FiltModule->mtofTable->table, 0., 127, 16384);
 
-    tLookupTable_create(&FiltModule->mempool, &FiltModule->skewFreqTable);
-    tLookupTable_init (FiltModule->mempool->leaf, FiltModule->skewFreqTable, 0.1f, 20000.f, 1000.f, 16384);
-
-    tLookupTable_create(&FiltModule->mempool, &FiltModule->gainAmpTable);
-    tLookupTable_init (FiltModule->mempool->leaf, FiltModule->gainAmpTable, 0.f, 4.f, 1.f, 2048);
-*/
-    if (m->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-    	tLookupTable_create(&m->leaf->mempool, &m->leaf->gainAmpTable);
-    	tLookupTable_init (m->leaf, m->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+    	tLookupTable_create(&m->leaf->mempool, &theTables->gainAmpTable);
+    	tLookupTable_init (m->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    FiltModule->gainAmpTable = m->leaf->gainAmpTable;
+    FiltModule->gainAmpTable = theTables->gainAmpTable;
 
-    if (m->leaf->resTable == NULL)
+    if (theTables->resTable == NULL)
     {
-    	tLookupTable_create(&m->leaf->mempool,&m->leaf->resTable);
-    	tLookupTable_init(m->leaf, m->leaf->resTable,  0.0f, 10.0f, 0.5f, 2048);
+    	tLookupTable_create(&m->leaf->mempool,&theTables->resTable);
+    	tLookupTable_init(m->leaf, theTables->resTable,  0.0f, 10.0f, 0.5f, RES_TABLE_SIZE);
     }
-    FiltModule->resTable = m->leaf->resTable;
+    FiltModule->resTable = theTables->resTable;
 
-    if (m->leaf->filtFreqTable == NULL)
+    if (theTables->filtFreqTable == NULL)
     {
-        tLookupTable_create(&m->leaf->mempool,&m->leaf->filtFreqTable);
-        tLookupTable_init(m->leaf, m->leaf->filtFreqTable, 0.0f, 20000.f, 1000.f, 16384);
+        tLookupTable_create(&m->leaf->mempool,&theTables->filtFreqTable);
+        tLookupTable_init(m->leaf, theTables->filtFreqTable, 0.0f, 20000.f, 1000.f, FILT_FREQ_TABLE_SIZE);
     }
-    FiltModule->filtFreqTable = m->leaf->filtFreqTable;
+    FiltModule->filtFreqTable = theTables->filtFreqTable;
 
-    if (m->leaf->mtofTable == NULL)
+    if (theTables->mtofTable == NULL)
     {
-    	tLookupTable_create(&m->leaf->mempool, &m->leaf->mtofTable);
-    	tLookupTable_init (m->leaf, m->leaf->mtofTable, 0.f, 0.f, 0.f, 16384);
-    	LEAF_generate_mtof (m->leaf->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, 16384);
+    	tLookupTable_create(&m->leaf->mempool, &theTables->mtofTable);
+    	tLookupTable_init (m->leaf, theTables->mtofTable, 0.f, 0.f, 0.f, MTOF_TABLE_SIZE);
+    	LEAF_generate_mtof (theTables->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, MTOF_TABLE_SIZE);
     }
-    FiltModule->mtofTable = m->leaf->mtofTable;
+    FiltModule->mtofTable = theTables->mtofTable;
 
-    if (m->leaf->ftomTable == NULL)
+    if (theTables->ftomTable == NULL)
     {
-        tLookupTable_create(&m->leaf->mempool, &m->leaf->ftomTable);
-        tLookupTable_init (m->leaf, m->leaf->ftomTable, 0.f, 0.f, 0.f, 16384);
-        LEAF_generate_ftom (m->leaf->ftomTable->table, 0.0f, 20000.0f, 16384);
+        tLookupTable_create(&m->leaf->mempool, &theTables->ftomTable);
+        tLookupTable_init (m->leaf, theTables->ftomTable, 0.f, 0.f, 0.f, FTOM_TABLE_SIZE);
+        LEAF_generate_ftom (theTables->ftomTable->table, 0.0f, 20000.0f, FTOM_TABLE_SIZE);
     }
-    FiltModule->ftomTable = m->leaf->ftomTable;
+    FiltModule->ftomTable = theTables->ftomTable;
 
     FiltModule->filtType = FiltTypeLowpass;
 

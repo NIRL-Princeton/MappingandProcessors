@@ -43,8 +43,8 @@ typedef struct _tDCBlockerModule {
 typedef _tDCBlockerModule* tDCBlockerModule;
 
 //init module
-void tDCBlockerModule_init(void** const c, float* const params, float id, LEAF* const leaf);
-void tDCBlockerModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool);
+void tDCBlockerModule_init(void** const c, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tDCBlockerModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tDCBlockerModule_free(void** const c);
 
 void tDCBlockerModule_tick (tDCBlockerModule const c);

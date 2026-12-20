@@ -48,8 +48,8 @@ typedef struct _tSoftClipModule {
 typedef _tSoftClipModule* tSoftClipModule;
 
 //init module
-void tSoftClipModule_init(void** const c, float* const params, float id, LEAF* const leaf);
-void tSoftClipModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool);
+void tSoftClipModule_init(void** const c, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tSoftClipModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tSoftClipModule_free(void** const c);
 
 void tSoftClipModule_tick (tSoftClipModule const c);

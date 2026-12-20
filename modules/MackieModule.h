@@ -48,8 +48,8 @@ typedef struct _tMackieModule {
 typedef _tMackieModule* tMackieModule;
 
 //init module
-void tMackieModule_init(void** const c, float* const params, float id, LEAF* const leaf);
-void tMackieModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool);
+void tMackieModule_init(void** const c, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tMackieModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tMackieModule_free(void** const c);
 
 void tMackieModule_tick (tMackieModule const c);

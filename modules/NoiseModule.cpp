@@ -7,10 +7,10 @@
 //#include <iostream>
 #include "string.h"
 
-void tNoiseModule_init(void** const noise, float* params, float id, LEAF* const leaf)
+void tNoiseModule_init(void** const noise, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
 
-    tNoiseModule_initToPool(noise, params, id, &leaf->mempool);
+    tNoiseModule_initToPool(noise, params, id, &leaf->mempool, theTables);
 }
 
 void tNoiseModule_setParameter(tNoiseModule const noise, const NosParams param_type, float input)
@@ -61,7 +61,7 @@ void tNoiseModule_setParameter(tNoiseModule const noise, const NosParams param_t
     }
 }
 
-void tNoiseModule_initToPool(void** const noise, float* const param, float id, tMempool** const mempool)
+void tNoiseModule_initToPool(void** const noise, float* const param, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tNoiseModule* NoiseModule = (_tNoiseModule*) (*noise = (_tNoiseModule*) mpool_alloc (sizeof (_tNoiseModule), m));
@@ -82,29 +82,29 @@ void tNoiseModule_initToPool(void** const noise, float* const param, float id, t
     //tVZFilterBell_setSampleRate((tVZFilterBell*)&NoiseModule->theBellter, NoiseModule->mempool->leaf->sampleRate * 2.f);
     tRamp_init (NoiseModule->mempool->leaf, &NoiseModule->pitchSmoother, 1.0f, 1);
 
-    if (NoiseModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
        {
-      	 tLookupTable_create(&NoiseModule->mempool, &NoiseModule->mempool->leaf->gainAmpTable);
-      	 tLookupTable_init (NoiseModule->mempool->leaf, NoiseModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+      	 tLookupTable_create(&NoiseModule->mempool, &theTables->gainAmpTable);
+      	 tLookupTable_init (NoiseModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
        }
-    NoiseModule->gainAmpTable = NoiseModule->mempool->leaf->gainAmpTable;
+    NoiseModule->gainAmpTable = theTables->gainAmpTable;
 
 
 
-       if (NoiseModule->mempool->leaf->mtofTable == NULL)
+       if (theTables->mtofTable == NULL)
        {
-      	 tLookupTable_create(&NoiseModule->mempool, &NoiseModule->mempool->leaf->mtofTable);
-      	 tLookupTable_init (NoiseModule->mempool->leaf, NoiseModule->mempool->leaf->mtofTable, 0.f, 0.f, 0.f, 16384);
-      	 LEAF_generate_mtof (NoiseModule->mempool->leaf->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, 16384);
+      	 tLookupTable_create(&NoiseModule->mempool, &theTables->mtofTable);
+      	 tLookupTable_init (NoiseModule->mempool->leaf, theTables->mtofTable, 0.f, 0.f, 0.f, MTOF_TABLE_SIZE);
+      	 LEAF_generate_mtof (theTables->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, MTOF_TABLE_SIZE);
        }
-       NoiseModule->mtofTable = NoiseModule->mempool->leaf->mtofTable;
+       NoiseModule->mtofTable = theTables->mtofTable;
 
-       if (NoiseModule->mempool->leaf->filtFreqTable == NULL)
+       if (theTables->filtFreqTable == NULL)
        {
-           tLookupTable_create(&NoiseModule->mempool->leaf->mempool,&NoiseModule->mempool->leaf->filtFreqTable);
-           tLookupTable_init(NoiseModule->mempool->leaf, NoiseModule->mempool->leaf->filtFreqTable, 0.0f, 20000.f, 1000.f, 16384);
+           tLookupTable_create(&NoiseModule->mempool->leaf->mempool,&theTables->filtFreqTable);
+           tLookupTable_init(NoiseModule->mempool->leaf, theTables->filtFreqTable, 0.0f, 20000.f, 1000.f, FTOM_TABLE_SIZE);
        }
-       NoiseModule->filtFreqTable = NoiseModule->mempool->leaf->filtFreqTable;
+       NoiseModule->filtFreqTable = theTables->filtFreqTable;
 
 #ifndef __cplusplus
     for (int i = 0; i < NoiseNumParams; i++)

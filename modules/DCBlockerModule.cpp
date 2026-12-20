@@ -8,9 +8,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tDCBlockerModule_init(void** const c, float* params, float id, LEAF* const leaf)
+void tDCBlockerModule_init(void** const c, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tDCBlockerModule_initToPool(c, params, id, &leaf->mempool);
+    tDCBlockerModule_initToPool(c, params, id, &leaf->mempool, theTables);
 }
 
 
@@ -65,7 +65,7 @@ void tDCBlockerModule_setParameter(tDCBlockerModule const  c, int parameter_id, 
 }
 
 
-void tDCBlockerModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool)
+void tDCBlockerModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
 
@@ -85,12 +85,12 @@ void tDCBlockerModule_initToPool(void** const c, float* const params, float id, 
 
     DCBlockerModule->header.uniqueID = id;
 
-    if (DCBlockerModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-   	 tLookupTable_create(&DCBlockerModule->mempool, &DCBlockerModule->mempool->leaf->gainAmpTable);
-   	 tLookupTable_init (DCBlockerModule->mempool->leaf, DCBlockerModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+   	 tLookupTable_create(&DCBlockerModule->mempool, &theTables->gainAmpTable);
+   	 tLookupTable_init (DCBlockerModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    DCBlockerModule->gainAmpTable = DCBlockerModule->mempool->leaf->gainAmpTable;
+    DCBlockerModule->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < DCBlockerNumParams; i++)
     {

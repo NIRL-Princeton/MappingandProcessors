@@ -8,9 +8,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tMackieModule_init(void** const c, float* params, float id, LEAF* const leaf)
+void tMackieModule_init(void** const c, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tMackieModule_initToPool(c, params, id, &leaf->mempool);
+    tMackieModule_initToPool(c, params, id, &leaf->mempool, theTables);
 }
 
 
@@ -80,7 +80,7 @@ void tMackieModule_setParameter(tMackieModule const  c, int parameter_id, float 
 }
 
 
-void tMackieModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool)
+void tMackieModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
 
@@ -100,12 +100,12 @@ void tMackieModule_initToPool(void** const c, float* const params, float id, tMe
 
     MackieModule->header.uniqueID = id;
 
-    if (MackieModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-   	 tLookupTable_create(&MackieModule->mempool, &MackieModule->mempool->leaf->gainAmpTable);
-   	 tLookupTable_init (MackieModule->mempool->leaf, MackieModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+   	 tLookupTable_create(&MackieModule->mempool, &theTables->gainAmpTable);
+   	 tLookupTable_init (MackieModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    MackieModule->gainAmpTable = MackieModule->mempool->leaf->gainAmpTable;
+    MackieModule->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < MackieNumParams; i++)
     {

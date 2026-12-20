@@ -3,9 +3,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tNonlinearShaperModule_init(void** const module, float* params, float id, LEAF* const leaf)
+void tNonlinearShaperModule_init(void** const module, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tNonlinearShaperModule_initToPool(module, params, id, &leaf->mempool);
+    tNonlinearShaperModule_initToPool(module, params, id, &leaf->mempool, theTables);
 }
 
 void tNonlinearShaperModule_free(void** const module)
@@ -52,7 +52,7 @@ void tNonlinearShaperModule_setParameter(tNonlinearShaperModule const module, in
     }
 }
 
-void tNonlinearShaperModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool)
+void tNonlinearShaperModule_initToPool(void** const module, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* pool = *mempool;
     _tNonlinearShaperModule* shaper = (_tNonlinearShaperModule*)(*module = (_tNonlinearShaperModule*)mpool_alloc(sizeof(_tNonlinearShaperModule), pool));
@@ -67,11 +67,11 @@ void tNonlinearShaperModule_initToPool(void** const module, float* const params,
     shaper->drive = 1.0f;
     shaper->header.uniqueID = id;
 
-    if (pool->leaf->gainAmpTable == NULL) {
-        tLookupTable_create(&shaper->mempool, &pool->leaf->gainAmpTable);
-        tLookupTable_init(pool->leaf, pool->leaf->gainAmpTable, 0.0f, TWELVE_DB_AMPLITUDE, 1.0f, 2048);
+    if (theTables->gainAmpTable == NULL) {
+        tLookupTable_create(&shaper->mempool, &theTables->gainAmpTable);
+        tLookupTable_init(pool->leaf, theTables->gainAmpTable, 0.0f, TWELVE_DB_AMPLITUDE, 1.0f, GAIN_AMP_TABLE_SIZE);
     }
-    shaper->gainAmpTable = pool->leaf->gainAmpTable;
+    shaper->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < NonlinearShaperNumParams; ++i)
         tNonlinearShaperModule_setParameter(shaper, i, shaper->header.params[i]);

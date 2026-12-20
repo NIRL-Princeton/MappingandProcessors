@@ -10,9 +10,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tOscModule_init(void** const osc, float* params, float id, LEAF* const leaf)
+void tOscModule_init(void** const osc, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tOscModule_initToPool(osc, params, id, &leaf->mempool);
+    tOscModule_initToPool(osc, params, id, &leaf->mempool, theTables);
 }
 
 void tOscModule_setType (tOscModule const osc, int type)
@@ -126,7 +126,7 @@ void tOscModule_setParameter(tOscModule const osc, OscParams param_type,float in
 	}
 }
 
-void tOscModule_initToPool(void** const osc, float* const param, float id, tMempool** const mempool)
+void tOscModule_initToPool(void** const osc, float* const param, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
     _tOscModule* OscModule = (_tOscModule*) (*osc = (_tOscModule*) mpool_alloc (sizeof (_tOscModule), m));
@@ -168,29 +168,29 @@ void tOscModule_initToPool(void** const osc, float* const param, float id, tMemp
 
     OscModule->header.moduleType = ModuleTypeOscModule;
 
-     if (OscModule->mempool->leaf->glideTimeTable == NULL)
+     if (theTables->glideTimeTable == NULL)
      {
-         tLookupTable_create(&OscModule->mempool, &OscModule->mempool->leaf->glideTimeTable);
-         tLookupTable_init (OscModule->mempool->leaf, OscModule->mempool->leaf->glideTimeTable, 0.f, 8000.f, 500.f, 2048);
+         tLookupTable_create(&OscModule->mempool, &theTables->glideTimeTable);
+         tLookupTable_init (OscModule->mempool->leaf, theTables->glideTimeTable, 0.f, 8000.f, 500.f, GLIDE_TIME_TABLE_SIZE);
      }
-     OscModule->glideTimeTable = OscModule->mempool->leaf->glideTimeTable;
+     OscModule->glideTimeTable = theTables->glideTimeTable;
 
-     if (OscModule->mempool->leaf->gainAmpTable == NULL)
+     if (theTables->gainAmpTable == NULL)
      {
-    	 tLookupTable_create(&OscModule->mempool, &OscModule->mempool->leaf->gainAmpTable);
-    	 tLookupTable_init (OscModule->mempool->leaf, OscModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+    	 tLookupTable_create(&OscModule->mempool, &theTables->gainAmpTable);
+    	 tLookupTable_init (OscModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
      }
-     OscModule->gainAmpTable = OscModule->mempool->leaf->gainAmpTable;
+     OscModule->gainAmpTable = theTables->gainAmpTable;
 
 
 
-     if (OscModule->mempool->leaf->mtofTable == NULL)
+     if (theTables->mtofTable == NULL)
      {
-    	 tLookupTable_create(&OscModule->mempool, &OscModule->mempool->leaf->mtofTable);
-    	 tLookupTable_init (OscModule->mempool->leaf, OscModule->mempool->leaf->mtofTable, 0.f, 0.f, 0.f, 16384);
-    	 LEAF_generate_mtof (OscModule->mempool->leaf->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, 16384);
+    	 tLookupTable_create(&OscModule->mempool, &theTables->mtofTable);
+    	 tLookupTable_init (OscModule->mempool->leaf, theTables->mtofTable, 0.f, 0.f, 0.f, MTOF_TABLE_SIZE);
+    	 LEAF_generate_mtof (theTables->mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, MTOF_TABLE_SIZE);
      }
-     OscModule->mtofTable = OscModule->mempool->leaf->mtofTable;
+     OscModule->mtofTable = theTables->mtofTable;
 
 
 

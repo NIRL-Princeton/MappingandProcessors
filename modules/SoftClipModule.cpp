@@ -8,9 +8,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tSoftClipModule_init(void** const c, float* params, float id, LEAF* const leaf)
+void tSoftClipModule_init(void** const c, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tSoftClipModule_initToPool(c, params, id, &leaf->mempool);
+    tSoftClipModule_initToPool(c, params, id, &leaf->mempool, theTables);
 }
 
 
@@ -100,7 +100,7 @@ void tSoftClipModule_setParameter(tSoftClipModule const  c, int parameter_id, fl
 }
 
 
-void tSoftClipModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool)
+void tSoftClipModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
 
@@ -120,12 +120,12 @@ void tSoftClipModule_initToPool(void** const c, float* const params, float id, t
 
     SoftClipModule->header.uniqueID = id;
 
-    if (SoftClipModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-   	 tLookupTable_create(&SoftClipModule->mempool, &SoftClipModule->mempool->leaf->gainAmpTable);
-   	 tLookupTable_init (SoftClipModule->mempool->leaf, SoftClipModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+   	 tLookupTable_create(&SoftClipModule->mempool, &theTables->gainAmpTable);
+   	 tLookupTable_init (SoftClipModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    SoftClipModule->gainAmpTable = SoftClipModule->mempool->leaf->gainAmpTable;
+    SoftClipModule->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < SoftClipNumParams; i++)
     {

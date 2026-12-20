@@ -71,8 +71,8 @@ typedef struct _tLFOModule {
 typedef _tLFOModule* tLFOModule;
 
 //init module
-void tLFOModule_init(void** const lfo, float* const params, float id, LEAF* const leaf);
-void tLFOModule_initToPool(void** const lfo, float* const params, float id, tMempool** const mempool, tLookupTable* );
+void tLFOModule_init(void** const lfo, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tLFOModule_initToPool(void** const lfo, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tLFOModule_free(void** const lfo);
 
 //note on action

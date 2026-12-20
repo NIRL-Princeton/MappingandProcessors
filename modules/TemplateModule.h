@@ -73,8 +73,8 @@ typedef _tTemplateModule* tTemplateModule;
 
 /* init() and initToPool() are the functions that initialize your module. init() will call initToPool() with the default
  * values, but a user can call initToPool() directly to specify the mempool and resTable. */
-void tTemplateModule_init(void** const template_, float* const params, float id, LEAF* const leaf);
-void tTemplateModule_initToPool(void** const template_, float* const params, float id, tMempool** const mempool);
+void tTemplateModule_init(void** const template_, float* const params, float id, LEAF* const leaf,  LeafModuleTableCollection* theTables);
+void tTemplateModule_initToPool(void** const template_, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 
 /* free() removes the module from the memory pool when it is deleted */
 void tTemplateModule_free(void** const template_);

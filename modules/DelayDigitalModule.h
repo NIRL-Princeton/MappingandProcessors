@@ -38,8 +38,8 @@ typedef struct _tDelayDigitalModule {
 typedef _tDelayDigitalModule* tDelayDigitalModule;
 
 //init module
-void tDelayDigitalModule_init(void** const delay, float* const params, float id, LEAF* const leaf);
-void tDelayDigitalModule_initToPool(void** const delay, float* const params, float id, tMempool** const mempool);
+void tDelayDigitalModule_init(void** const delay, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tDelayDigitalModule_initToPool(void** const delay, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 
 void tDelayDigitalModule_free(void** const delay);
 

@@ -8,9 +8,9 @@
 #include <assert.h>
 #include "string.h"
 
-void tCompressorAModule_init(void** const c, float* params, float id, LEAF* const leaf)
+void tCompressorAModule_init(void** const c, float* params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables)
 {
-    tCompressorAModule_initToPool(c, params, id, &leaf->mempool);
+    tCompressorAModule_initToPool(c, params, id, &leaf->mempool, theTables);
 }
 
 
@@ -85,7 +85,7 @@ void tCompressorAModule_setParameter(tCompressorAModule const  c, int parameter_
 }
 
 
-void tCompressorAModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool)
+void tCompressorAModule_initToPool(void** const c, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables)
 {
     tMempool* m = *mempool;
 	_tCompressorAModule* CompressorAModule = (_tCompressorAModule*) (*c = (_tCompressorAModule*) mpool_alloc (sizeof (_tCompressorAModule), m));
@@ -98,13 +98,15 @@ void tCompressorAModule_initToPool(void** const c, float* const params, float id
     CompressorAModule->mempool = m;
     CompressorAModule->inputGain = 1.0f;
     CompressorAModule->outputGain = 1.0f;
+    CompressorAModule->wet = 1.0f;
+    CompressorAModule->dry = 0.0f;
     CompressorAModule->header.uniqueID = id;
-    if (CompressorAModule->mempool->leaf->gainAmpTable == NULL)
+    if (theTables->gainAmpTable == NULL)
     {
-   	 tLookupTable_create(&CompressorAModule->mempool, &CompressorAModule->mempool->leaf->gainAmpTable);
-   	 tLookupTable_init (CompressorAModule->mempool->leaf, CompressorAModule->mempool->leaf->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, 2048);
+   	 tLookupTable_create(&CompressorAModule->mempool, &theTables->gainAmpTable);
+   	 tLookupTable_init (CompressorAModule->mempool->leaf, theTables->gainAmpTable, 0.f, TWELVE_DB_AMPLITUDE, 1.f, GAIN_AMP_TABLE_SIZE);
     }
-    CompressorAModule->gainAmpTable = CompressorAModule->mempool->leaf->gainAmpTable;
+    CompressorAModule->gainAmpTable = theTables->gainAmpTable;
 #ifndef __cplusplus
     for (int i = 0; i < CompressorANumParams; i++)
     {

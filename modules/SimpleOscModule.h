@@ -90,8 +90,8 @@ typedef struct _tOscModule {
 typedef _tOscModule* tOscModule;
 
 //init module
-void tOscModule_init(void** const osc, float* const params, float id, LEAF* const leaf);
-void tOscModule_initToPool(void** const osc, float* const params, float id, tMempool** const mempool);
+void tOscModule_init(void** const osc, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
+void tOscModule_initToPool(void** const osc, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tOscModule_free(void** const osc);
 void tOscModule_setParameter(tOscModule const osc, OscParams param_type, float input);
 // Modulatable setters

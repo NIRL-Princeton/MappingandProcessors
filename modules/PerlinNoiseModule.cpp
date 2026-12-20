@@ -38,7 +38,7 @@ void tPerlNoiseModule_initToPool(void** const perlNoise, float* const param, flo
     memcpy(PerlNoiseModule->header.params, param, PerlNoiseNumParams*sizeof(float));
     #endif __cplusplus
     PerlNoiseModule->header.uniqueID = id;
-
+    PerlNoiseModule->mempool = m;
     if (theTables->lfoRateTable == NULL)
     {
         tLookupTable_create(&PerlNoiseModule->mempool, &theTables->lfoRateTable);
@@ -46,7 +46,7 @@ void tPerlNoiseModule_initToPool(void** const perlNoise, float* const param, flo
     }
     PerlNoiseModule->lfoRateTable = theTables->lfoRateTable;
 
-    PerlNoiseModule->mempool = m;
+
 
     //tPerlinNoise_create (&PerlNoiseModule->mempool, &PerlNoiseModule->thePerlNoise);
     tPerlinNoise_init (PerlNoiseModule->mempool->leaf, &PerlNoiseModule->thePerlNoise, 4.f, .5f);

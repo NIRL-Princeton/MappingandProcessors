@@ -8,12 +8,14 @@
 #ifdef __cplusplus
     #include <atomic>
     #define ATOMIC_FLOAT std::atomic<float>
+    #define ATOMIC_UINT8 std::atomic<uint8_t>
 #define CPPDEREF *
 #define LEAF_NAMESPACE leaf::
 #else
 #define LEAF_NAMESPACE
 #define CPPDEREF
     #define ATOMIC_FLOAT float
+    #define ATOMIC_UINT8 uint8_t
 #endif
 #ifdef __cplusplus
 
@@ -107,6 +109,10 @@ typedef struct ModuleHeader {
     ATOMIC_FLOAT CPPDEREF params[MAX_NUM_PARAMS];
     ATOMIC_FLOAT inputs[1];
     ATOMIC_FLOAT outputs[1];
+    ATOMIC_UINT8 terminal;
+    ATOMIC_UINT8 chainEnd;
+    ATOMIC_UINT8 preVca;
+    ATOMIC_UINT8 oversamplingFactor;
 } ModuleHeader;
 
 

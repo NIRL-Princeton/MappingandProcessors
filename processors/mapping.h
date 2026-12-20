@@ -71,6 +71,8 @@ namespace leaf
         uint16_t uuid;
         uint8_t terminal;
         uint8_t chainEnd;
+        uint8_t preVca;
+        uint8_t oversamplingFactor;
         float params[MAX_NUM_PARAMS];
     } tModuleSmall;
 

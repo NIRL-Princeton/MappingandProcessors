@@ -133,7 +133,7 @@ void tFiltModule_initToPool(void** const filt, float* const params, float id, tM
     FiltModule->resonanceKnob = 0.5f;
     FiltModule->cutoffKnob = 1000.0f;
     FiltModule->keyFollow = 0.0f;
-    FiltModule->inputNote = 0.0f;
+
     FiltModule->invSr = m->leaf->invSampleRate;
     FiltModule->sr = m->leaf->sampleRate;
 
@@ -208,8 +208,9 @@ void tFiltModule_initToPool(void** const filt, float* const params, float id, tM
     	tFiltModule_setParameter(FiltModule, i, FiltModule->header.params[i]);
 
     }
-#endif
 
+#endif
+    FiltModule->inputNote = 60.0f;
 }
 
 void tFiltModule_free(void** const filt)

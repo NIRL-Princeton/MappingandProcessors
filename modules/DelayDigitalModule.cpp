@@ -50,7 +50,7 @@ void tDelayDigitalModule_initToPool(void** const delay, float* const params, flo
     DelayDigitalModule->mempool = m;
     DelayDigitalModule->invSr = m->leaf->invSampleRate;
     DelayDigitalModule->sr = m->leaf->sampleRate;
-
+    DelayDigitalModule->srMS = m->leaf->sampleRate * 0.001f;
     tLagrangeDelay_create(mempool,&DelayDigitalModule->theDelay);
     tLagrangeDelay_init(m->leaf,DelayDigitalModule->theDelay,2000, 96000);
 

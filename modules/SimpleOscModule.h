@@ -31,15 +31,6 @@ typedef enum {
     OscNumParams
 } OscParams;
 
-// typedef enum {
-//     OscTypeSawSquare,
-//     OscTypeSineTri,
-//     OscTypeSaw,
-//     OscTypePulse,
-//     OscTypeSine,
-//     OscTypeTri,
-//     OscNumTypes
-// } OscTypes;
 
 typedef enum {
     OscTypeSawSquare = 1,
@@ -47,7 +38,8 @@ typedef enum {
     OscTypeSaw = 4,
     OscTypePulse = 8,
     OscTypeSine = 16,
-    OscTypeTri = 32
+    OscTypeTri = 32,
+    OscTypeNumTypes = 6
 } FlagOscTypes;
 
 typedef struct _tOscModule {
@@ -59,7 +51,7 @@ typedef struct _tOscModule {
     tPBPulse squareOsc;
     tCycle sineOsc;
     tPBTriangle triOsc;
-    uint8_t oscType;
+    uint32_t oscType;
 
     float fine;
     float harmonicMultiplier;
@@ -100,7 +92,6 @@ void tOscModule_tick (tOscModule const osc);
 
 
 // Non-modulatable setters
-void tOscModule_setType (tOscModule const osc, int type);
 void tOscModule_setShape (tOscModule const osc, float shape);
 void tOscModule_setGlideOrigin (tOscModule const osc, float originNote);
 void tOscModule_setGain (tOscModule const osc, float inputGain);

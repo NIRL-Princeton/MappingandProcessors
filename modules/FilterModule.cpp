@@ -17,28 +17,9 @@ void tFiltModule_init(void** const filt, float* params, float id, LEAF* const le
     tFiltModule_initToPool(filt, params, id, &leaf->mempool, theTables);
 }
 
-// float dbToATableLookupFunction(float const in, float const sizeMinusOne, float* const tableAddress)
-// {
-//     uint32_t inDBIndex = (uint32_t) in;
-//     uint32_t inDBIndexPlusOne = inDBIndex + 1;
-//     if (inDBIndexPlusOne > sizeMinusOne)
-//     {
-//         inDBIndexPlusOne = sizeMinusOne;
-//     }
-//     float alpha = in - (float)inDBIndex;
-//     return ((tableAddress[inDBIndex] * (1.0f - alpha)) + (tableAddress[inDBIndexPlusOne] * alpha));
-// }
-
 
 void tFiltModule_setGain(tFiltModule const filt, float const gain)
 {
-
-    // I think there should be two separate gain parameters. One master, and one for the filters with internal gain parameters -Matt
-    // I agree. Not sure how to handle it with dynamically creating knobs? Or we could have a separate filter module for Bell/Shelves? -JS
-
-
-    //filt->gain = gain; // Also unsure if it's a good thing to have the master gain and internal gain to be set simultaneously -Matt
-    // I think not. Let's separate out the bell/shelves as their own module with an additional knob -JS
     const float eqGain = powf(10.0f, ((gain * 50.0f) - 25.0f) / 20.0f);
 	switch (filt->filtType)
 	{
@@ -58,93 +39,14 @@ void tFiltModule_setGain(tFiltModule const filt, float const gain)
 	        filt->gain = filt->gainAmpTable->table[(int)(gain*2047)];
 	        break;
 	}
-
- //    filt->amp = gain;
- //    //float floatIndex = LEAF_clip (0, ((gain * 24.0f) - 12.0f * filt->dbTableScalar) -  filt->dbTableOffset, filt->dbTableSizeMinusOne);
-	// switch(filt->filtType)
-	//  {
-	//  case FiltTypePeak:
-	// 	 //floatIndex = LEAF_clip (0, ((gain * 50.f) - 25.f * filt->dbTableScalar) -  filt->dbTableOffset, filt->dbTableSizeMinusOne);
-	// 	 tVZFilterBell_setGain((tVZFilterBell*)filt->theFilt, gain);
-	// 	 break;
-	//  case FiltTypeHighShelf:
-	// 	 //floatIndex = LEAF_clip (0, ((gain * 50.f) - 25.f  * filt->dbTableScalar) -  filt->dbTableOffset, filt->dbTableSizeMinusOne);
-	// 	 tVZFilterHS_setGain((tVZFilterHS*)filt->theFilt, gain);
-	// 	 break;
-	//  case FiltTypeLowShelf:
-	// 	 //floatIndex = LEAF_clip (0, ((gain * 50.f) - 25.f  * filt->dbTableScalar) -  filt->dbTableOffset, filt->dbTableSizeMinusOne);
-	// 	 tVZFilterLS_setGain((tVZFilterLS*)filt->theFilt, gain);
-	// 	 break;
-	//  default:
-	// 	 break;
-	//  }
-}
-void tFiltModule_setBandGain(tFiltModule const filt, float const gain)
-{
-
-    const float eqGain = powf(10.0f, ((gain * 50.0f) - 25.0f) / 20.0f);
-	switch (filt->filtType)
-	{
-	    case FiltTypePeak:
-	        tVZFilterBell_setGain(&filt->bellFilter, eqGain);
-	        break;
-	    case FiltTypeHighShelf:
-	        tVZFilterHS_setGain(&filt->highShelfFilter, eqGain);
-	        break;
-	    case FiltTypeLowShelf:
-	        tVZFilterLS_setGain(&filt->lowShelfFilter, eqGain);
-	        break;
-	    default:
-	        break;
-	}
-
- //    filt->amp = gain;
- //    //float floatIndex = LEAF_clip (0, ((gain * 24.0f) - 12.0f * filt->dbTableScalar) -  filt->dbTableOffset, filt->dbTableSizeMinusOne);
-	// switch(filt->filtType)
-	//  {
-	//  case FiltTypePeak:
-	// 	 //floatIndex = LEAF_clip (0, ((gain * 50.f) - 25.f * filt->dbTableScalar) -  filt->dbTableOffset, filt->dbTableSizeMinusOne);
-	// 	 tVZFilterBell_setGain((tVZFilterBell*)filt->theFilt, gain);
-	// 	 break;
-	//  case FiltTypeHighShelf:
-	// 	 //floatIndex = LEAF_clip (0, ((gain * 50.f) - 25.f  * filt->dbTableScalar) -  filt->dbTableOffset, filt->dbTableSizeMinusOne);
-	// 	 tVZFilterHS_setGain((tVZFilterHS*)filt->theFilt, gain);
-	// 	 break;
-	//  case FiltTypeLowShelf:
-	// 	 //floatIndex = LEAF_clip (0, ((gain * 50.f) - 25.f  * filt->dbTableScalar) -  filt->dbTableOffset, filt->dbTableSizeMinusOne);
-	// 	 tVZFilterLS_setGain((tVZFilterLS*)filt->theFilt, gain);
-	// 	 break;
-	//  default:
-	// 	 break;
-	//  }
 }
 
 void tFiltModule_setRes(tFiltModule const filt, float const res)
 {
-	// const float normalizedResonance = LEAF_clip(0.0f, res, 1.0f);
-	// filt->resonanceKnob = normalizedResonance;
-	// const float q = resTableLookupFunction(normalizedResonance, filt->resTable->table,
-	//                                        filt->resTable->tableSize - 1);
-	// tSVF_setQ((tSVF*)filt->filters[FiltTypeLowpass], q);
-	// tSVF_setQ((tSVF*)filt->filters[FiltTypeHighpass], q);
-	// tSVF_setQ((tSVF*)filt->filters[FiltTypeBandpass], q);
-	// // The nonlinear ladder APIs do not use the same Q scale as the SVF/EQ
-	// // implementations. Feeding them the 0.1..10 lookup result drives both into
-	// // sustained self-oscillation at the normal parameter maximum.
-	// tDiodeFilter_setQ((tDiodeFilter*)filt->filters[FiltTypeDiodeLowpass],
-	//                   0.25f + (normalizedResonance * 3.25f)); // internal r: 0.5..7.0
-	// tVZFilterBell_setBandwidth((tVZFilterBell*)filt->filters[FiltTypePeak], q);
-	// tVZFilterHS_setResonance((tVZFilterHS*)filt->filters[FiltTypeHighShelf], q);
-	// tVZFilterLS_setResonance((tVZFilterLS*)filt->filters[FiltTypeLowShelf], q);
-	// tVZFilterBR_setResonance((tVZFilterBR*)filt->filters[FiltTypeNotch], q);
-	// tLadderFilter_setQ((tLadderFilter*)filt->filters[FiltTypeLadderLowpass],
-	//                    0.2f + (normalizedResonance * 3.6f)); // feedback below 4.0
 
     const float normalizedResonance = LEAF_clip(0.1f, res, 1.0f);
     filt->resonanceKnob = normalizedResonance;
     const float q = LEAF_interpolateTableLookupFunction(normalizedResonance,filt->resTable);
-    //const float q = resTableLookupFunction(normalizedResonance, table, filt->resTable->tableSize - 1);
-
     switch (filt->filtType)
     {
         case FiltTypeLowpass:
@@ -213,39 +115,6 @@ static void tFiltModule_resetNonlinearState(tFiltModule const filt, uint32_t con
             break;
     }
 
-  //   filt->qValue = res;
-	 // switch(filt->filtType)
-	 // {
-	 // case FiltTypeLowpass:
-		//  tSVF_setQ((tSVF*)filt->theFilt,resTableLookupFunction(res, filt->table->table, filt->table->tableSize-1));
-		//  break;
-	 // case FiltTypeHighpass:
-		//  tSVF_setQ((tSVF*)filt->theFilt,resTableLookupFunction(res, filt->table->table, filt->table->tableSize-1));
-		//  break;
-	 // case FiltTypeBandpass:
-		//  tSVF_setQ((tSVF*)filt->theFilt,resTableLookupFunction(res, filt->table->table, filt->table->tableSize-1));
-		//  break;
-	 // case FiltTypeDiodeLowpass:
-		//  tDiodeFilter_setQ((tDiodeFilter*)filt->theFilt, resTableLookupFunction(res, filt->table->table, filt->table->tableSize-1));
-		//  break;
-	 // case FiltTypePeak:
-		//  tVZFilterBell_setBandwidth((tVZFilterBell*)filt->theFilt, resTableLookupFunction(res*20.0f, filt->table->table, filt->table->tableSize-1));
-		//  break;
-	 // case FiltTypeHighShelf:
-		//  tVZFilterHS_setResonance((tVZFilterHS*)filt->theFilt, resTableLookupFunction(res, filt->table->table, filt->table->tableSize-1));
-		//  break;
-	 // case FiltTypeLowShelf:
-		//  tVZFilterLS_setResonance((tVZFilterLS*)filt->theFilt, resTableLookupFunction(res, filt->table->table, filt->table->tableSize-1));
-		//  break;
-	 // case FiltTypeNotch:
-		//  tVZFilterBR_setResonance((tVZFilterBR*)filt->theFilt,resTableLookupFunction(res, filt->table->table, filt->table->tableSize-1));
-		//  break;
-	 // case FiltTypeLadderLowpass:
-		//  tLadderFilter_setQ((tLadderFilter*)filt->theFilt, resTableLookupFunction(res, filt->table->table, filt->table->tableSize-1));
-		//  break;
-	 // default:
-		//  break;
-	 // }
 }
 
 
@@ -347,64 +216,10 @@ void tFiltModule_free(void** const filt)
 {
     _tFiltModule* FiltModule =(_tFiltModule*) *filt;
 
-    // tSVF_free((tSVF**)&FiltModule->filters[FiltTypeLowpass]);
-    // tSVF_free((tSVF**)&FiltModule->filters[FiltTypeHighpass]);
-    // tSVF_free((tSVF**)&FiltModule->filters[FiltTypeBandpass]);
-    // tDiodeFilter_free((tDiodeFilter**)&FiltModule->filters[FiltTypeDiodeLowpass]);
-    // tVZFilterBell_free((tVZFilterBell**)&FiltModule->filters[FiltTypePeak]);
-    // tVZFilterHS_free((tVZFilterHS**)&FiltModule->filters[FiltTypeHighShelf]);
-    // tVZFilterLS_free((tVZFilterLS**)&FiltModule->filters[FiltTypeLowShelf]);
-    // tVZFilterBR_free((tVZFilterBR**)&FiltModule->filters[FiltTypeNotch]);
-    // tLadderFilter_free((tLadderFilter**)&FiltModule->filters[FiltTypeLadderLowpass]);
-
     mpool_free((char*)FiltModule, FiltModule->mempool);
 }
 
 
-// static float tFiltModule_tickType(tFiltModule const filt, uint32_t const type,
-//                                   float const input)
-// {
-//     // the below should probably go down in the tick, for clarity
-//     tFiltModule_setGain(filt, tSlopeRamp_tick(&filt->gainSmoother));
-//     tFiltModule_setRes(filt, tSlopeRamp_tick(&filt->qSmoother));
-//
-//     filt->cutoffKnob = tSlopeRamp_tick(&filt->cutoffSmoother);
-//     filt->keyFollow = tSlopeRamp_tick(&filt->keyFollowSmoother);
-//     tFiltModule_setFreq(filt, filt->cutoffKnob + filt->keyFollow * filt->inputNote);
-//     //printf("Freq: %f", filt->currFreq);
-//
-//     void* const filter = filt->filters[type];
-//     switch (type)
-//     {
-//     case FiltTypeLowpass:
-//     case FiltTypeHighpass:
-//     case FiltTypeBandpass:
-//         tSVF_setFreqFast((tSVF*)filter, filt->currFreq);
-//         return tSVF_tick((tSVF*)filter, input) * filt->gain;
-//     case FiltTypeDiodeLowpass:
-//         tDiodeFilter_setFreqFast((tDiodeFilter*)filter, filt->currFreq);
-//         return tDiodeFilter_tickEfficient((tDiodeFilter*)filter, input) * filt->gain;
-//     case FiltTypePeak:
-//         tVZFilterBell_setFreqFast((tVZFilterBell*)filter, filt->currFreq);
-//         return tVZFilterBell_tick((tVZFilterBell*)filter, input);
-//     case FiltTypeHighShelf:
-//         tVZFilterHS_setFreqFast((tVZFilterHS*)filter, filt->currFreq);
-//         return tVZFilterHS_tick((tVZFilterHS*)filter, input);
-//     case FiltTypeLowShelf:
-//         tVZFilterLS_setFreqFast((tVZFilterLS*)filter, filt->currFreq);
-//         return tVZFilterLS_tick((tVZFilterLS*)filter, input);
-//     case FiltTypeNotch:
-//         tVZFilterBR_setFreqFast((tVZFilterBR*)filter, filt->currFreq);
-//         return tVZFilterBR_tick((tVZFilterBR*)filter, input) * filt->gain;
-//     case FiltTypeLadderLowpass:
-//         tLadderFilter_setFreqFast((tLadderFilter*)filter, filt->currFreq);
-//         // LEAF's ladder adds a fixed 0.015 bias internally. Cancel it here so a
-//         // filter module cannot become an audio source when its input is silent.
-//         return tLadderFilter_tick((tLadderFilter*)filter, input - 0.015f) * filt->gain;
-//     default:
-//         return input;
-//     }
-// }
 
 // tick function
 void tFiltModule_tick (tFiltModule const filt)
@@ -412,12 +227,7 @@ void tFiltModule_tick (tFiltModule const filt)
     const float input = filt->header.inputs[0]; // use previous input here?
     filt->header.inputs[0] = 0.0f; // VERY IMPORTANT ! for all LEAFModules in ES
 
-    //tFiltModule_setMix(filt, tSlopeRamp_tick(&filt->mixSmoother));
-    //tFiltModule_setGain(filt, tSlopeRamp_tick(&filt->gainSmoother));
-    //tFiltModule_setRes(filt, tSlopeRamp_tick(&filt->qSmoother));
-
     filt->keyFollow = tSlopeRamp_tick(&filt->keyFollowSmoother);
-    //tSlopeRamp_tick(&filt->cutoffSmoother);
 
     float knobInMIDIPitch = LEAF_interpolateTableLookupFunction((filt->cutoffFreq * 0.00005f), filt->ftomTable); //divide by 20000.0f
 
@@ -432,13 +242,8 @@ void tFiltModule_tick (tFiltModule const filt)
     float output = LEAF_interpolateTableLookupFunction(( knobInMIDIPitch) * INV_LEAF_MODULE_MAX_MIDI_NOTE, filt->mtofTable); // divide by 136
     //float output = filt->keyFollow * filt->mtofTable->table[(uint32_t)(((filt->inputNote)*0.00787402f)*16383.0f)]; //divide by 127
     output = LEAF_clip(20.0f, output, 19000.0f);
-    //float output = filt->keyFollow * mtof(filt->inputNote);
 
-    //filt->currFreq = filt->cutoffSmoother.curr + output;
-    //filt->currFreq = filt->cutoffFreq + output;
     filt->currFreq = output;
-    //printf("Freq: %f\n", filt->currFreq);
-    //printf("Keyfloow: %f\n", output);
 
     switch (filt->filtType)
     {
@@ -533,38 +338,6 @@ void tFiltModule_setParameter(tFiltModule const filt, FiltParams param_type, flo
 void tFiltModule_setFreq (tFiltModule const filt, float const freqInput)
 {
     filt->currFreq = freqInput;
-    // switch(filt->filtType)
-    // {
-    //     case FiltTypeLowpass:
-    //         tSVF_setFreqFast((tSVF*)filt->theFilt, freqInput);
-    //         break;
-    //     case FiltTypeHighpass:
-    //         tSVF_setFreqFast((tSVF*)filt->theFilt, freqInput);
-    //         break;
-    //     case FiltTypeBandpass:
-    //         tSVF_setFreqFast((tSVF*)filt->theFilt, freqInput);
-    //         break;
-    //     case FiltTypeDiodeLowpass:
-    //         tDiodeFilter_setFreqFast((tDiodeFilter*)filt->theFilt, freqInput);
-    //         break;
-    //     case FiltTypePeak:
-    //         tVZFilterBell_setFreqFast((tVZFilterBell*)filt->theFilt, freqInput);
-    //         break;
-    //     case FiltTypeHighShelf:
-    //         tVZFilterHS_setFreqFast((tVZFilterHS*)filt->theFilt, freqInput);
-    //         break;
-    //     case FiltTypeLowShelf:
-    //         tVZFilterLS_setFreqFast((tVZFilterLS*)filt->theFilt, freqInput);
-    //         break;
-    //     case FiltTypeNotch:
-    //         tVZFilterBR_setFreqFast((tVZFilterBR*)filt->theFilt, freqInput);
-    //         break;
-    //     case FiltTypeLadderLowpass:
-    //         tLadderFilter_setFreqFast((tLadderFilter*)filt->theFilt, freqInput);
-    //         break;
-    //     default:
-    //         break;
-    // }
 }
 
 void tFiltModule_setMix (tFiltModule const filt, float mix)
@@ -574,99 +347,11 @@ void tFiltModule_setMix (tFiltModule const filt, float mix)
 
 void tFiltModule_setType(tFiltModule const filt, uint16_t const input)
 {
-    filt->filtType = powf(2, input);
-
-    //tFiltModule_free(&filt->theFilt);
-    //int type = FiltModule->filtType;
-    // if (filt->filtType == FiltTypeLowpass) {
-    //     tSVF_free((tSVF**)&filt->theFilt);
-    // }
-    // else if (filt->filtType == FiltTypeHighpass) {
-    //     tSVF_free((tSVF**)&filt->theFilt);
-    // }
-    // else if (filt->filtType == FiltTypeBandpass) {
-    //     tSVF_free((tSVF**)&filt->theFilt);
-    // }
-    // else if (filt->filtType == FiltTypeDiodeLowpass) {
-    //     tDiodeFilter_free((tDiodeFilter**)&filt->theFilt);
-    // }
-    // else if (filt->filtType == FiltTypePeak) {
-    //     tVZFilterBell_free((tVZFilterBell**)&filt->theFilt);
-    // }
-    // else if (filt->filtType == FiltTypeLowShelf) {
-    //     tVZFilterLS_free((tVZFilterLS**)&filt->theFilt);
-    // }
-    // else if (filt->filtType == FiltTypeHighShelf) {
-    //     tVZFilterHS_free((tVZFilterHS**)&filt->theFilt);
-    // }
-    // else if (filt->filtType == FiltTypeNotch) {
-    //     tVZFilterBR_free((tVZFilterBR**)&filt->theFilt);
-    // }
-    // else if (filt->filtType == FiltTypeLadderLowpass) {
-    //     tLadderFilter_free((tLadderFilter**)&filt->theFilt);
-    // }
-
-    // filt->filtType = input;
-    // switch(filt->filtType)
-    // {
-    //     case FiltTypeLowpass:
-    //         tSVF_create(&filt->mempool, (tSVF**)filt->theFilt);
-    //         tSVF_init(filt->mempool->leaf, (tSVF*)filt->theFilt, SVFTypeLowpass,10000.0f, 0.5f);
-    //         break;
-    //
-    //     case FiltTypeHighpass:
-    //         tSVF_create(&filt->mempool, (tSVF**)filt->theFilt);
-    //         tSVF_init(filt->mempool->leaf, (tSVF*)filt->theFilt, SVFTypeHighpass,100.0f, 0.5f);
-    //         break;
-    //
-    //     case FiltTypeBandpass:
-    //         tSVF_create(&filt->mempool, (tSVF**)filt->theFilt);
-    //         tSVF_init(filt->mempool->leaf, (tSVF*)filt->theFilt, SVFTypeBandpass,100.0f, 0.5f);
-    //         break;
-    //
-    //     case FiltTypeDiodeLowpass:
-    //         tDiodeFilter_create (&filt->mempool, (tDiodeFilter**)filt->theFilt);
-    //         tDiodeFilter_init   (filt->mempool->leaf, (tDiodeFilter*)filt->theFilt, 10000.0f, 0.5f);
-    //         break;
-    //
-    //     case FiltTypePeak:
-    //         tVZFilterBell_create (&filt->mempool, (tVZFilterBell**)filt->theFilt);
-    //         tVZFilterBell_init   (filt->mempool->leaf, (tVZFilterBell*)filt->theFilt, 100.0f, 0.5f, 1.0f);
-    //         break;
-    //
-    //     case FiltTypeHighShelf:
-    //         tVZFilterHS_create (&filt->mempool, (tVZFilterHS**)filt->theFilt);
-    //         tVZFilterHS_init   (filt->mempool->leaf, (tVZFilterHS*)filt->theFilt, 100.0f, 0.5f, 1.0f);
-    //         break;
-    //
-    //     case FiltTypeLowShelf:
-    //         tVZFilterLS_create (&filt->mempool, (tVZFilterLS**)filt->theFilt);
-    //         tVZFilterLS_init   (filt->mempool->leaf, (tVZFilterLS*)filt->theFilt, 100.0f, 0.5f, 1.0f);
-    //         break;
-    //
-    //     case FiltTypeNotch:
-    //         tVZFilterBR_create (&filt->mempool, (tVZFilterBR**)filt->theFilt);
-    //         tVZFilterBR_init   (filt->mempool->leaf, (tVZFilterBR*)filt->theFilt, 100.0f, 0.5f);
-    //         break;
-    //
-    //     case FiltTypeLadderLowpass:
-    //         tLadderFilter_create (&filt->mempool, (tLadderFilter**)filt->theFilt);
-    //         tLadderFilter_init   (filt->mempool->leaf, (tLadderFilter*)filt->theFilt, 100.0f, 0.5f);
-    //         break;
-    //     default:
-    //         break;
-    // }
+    filt->filtType = 1 << input;
+    tFiltModule_setRes(filt, filt->resonanceKnob);
+    tFiltModule_setGain(filt, filt->gainKnob);
+    tFiltModule_resetNonlinearState(filt, filt->filtType);
 }
-
-// Non-modulatable setters
-
-// void tFiltModule_setDBtoATableLocation (tFiltModule const filt, float* const tableAddress, uint32_t const tableSize)
-// {
-//     filt->dbTableAddress = tableAddress;
-//     filt->dbTableSizeMinusOne = (float)(tableSize - 1);
-//     filt->dbTableScalar = filt->dbTableSizeMinusOne/(4.0f-0.00001f);
-//     filt->dbTableOffset = 0.00001f * filt->dbTableScalar;
-// }
 
 void tFiltModule_setSampleRate (tFiltModule const filt, float const sr)
 {

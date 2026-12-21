@@ -35,7 +35,8 @@ typedef enum {
     OscHQTypeSaw = 4,
     OscHQTypePulse = 8,
     OscHQTypeSine = 16,
-    OscHQTypeTri = 32
+    OscHQTypeTri = 32,
+    OscHQTypeNumTypes = 6
 } FlagOscHQTypes;
 
 typedef struct _tOscHQModule {
@@ -76,17 +77,16 @@ typedef _tOscHQModule* tOscHQModule;
 void tOscHQModule_init(void** const osc, float* const params, float id, LEAF* const leaf, LeafModuleTableCollection* theTables);
 void tOscHQModule_initToPool(void** const osc, float* const params, float id, tMempool** const mempool, LeafModuleTableCollection* theTables);
 void tOscHQModule_free(void** const osc);
+void tOscHQModule_tick (tOscHQModule const osc);
 void tOscHQModule_setParameter(tOscHQModule const osc, OscHQParamID param_type, float input);
 // Modulatable setters
 void tOscHQModule_setInputNote (tOscHQModule const osc, float inputNote);
-void tOscHQModule_tick (tOscHQModule const osc);
-
+void tOscHQModule_setGain (tOscHQModule const osc, float inputGain);
 
 // Non-modulatable setters
-void tOscHQModule_setType (tOscHQModule const osc, int type);
 void tOscHQModule_setShape (tOscHQModule const osc, float shape);
 void tOscHQModule_setGlideOrigin (tOscHQModule const osc, float originNote);
-void tOscHQModule_setGain (tOscHQModule const osc, float inputGain);
+
 void tOscHQModule_onNoteOn (tOscHQModule const osc, float vel);
 void tOscHQModule_setSampleRate (tOscHQModule const osc, float sr);
 

@@ -15,10 +15,7 @@ void tOscModule_init(void** const osc, float* params, float id, LEAF* const leaf
     tOscModule_initToPool(osc, params, id, &leaf->mempool, theTables);
 }
 
-void tOscModule_setType (tOscModule const osc, int type)
-{
-    osc->oscType = type;
-}
+
 
 void tOscModule_setParameter(tOscModule const osc, OscParams param_type,float input)
 {
@@ -102,12 +99,9 @@ void tOscModule_setParameter(tOscModule const osc, OscParams param_type,float in
 		    break;
 	    case OscType:
 	    {
-	        static const uint8_t oscillatorTypes[] = {
-	            OscTypeSawSquare, OscTypeSineTri, OscTypeSaw,
-	            OscTypePulse, OscTypeSine, OscTypeTri
-	        };
-	        const uint8_t typeIndex = (uint8_t)roundf(fminf(1.0f, fmaxf(0.0f, input)) * 5.0f);
-	        tOscModule_setType(osc, oscillatorTypes[typeIndex]);
+	        uint8_t typeIndex = (uint8_t)(input * (OscTypeNumTypes - 0.001f));
+	        osc->oscType =  1 << typeIndex;
+	        tOscModule_setShape(osc, osc->oscShape);
 	        break;
 	    }
         case OscAmp:

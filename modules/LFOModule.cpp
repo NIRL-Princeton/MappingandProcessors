@@ -35,9 +35,10 @@ void tLFOModule_initToPool(void** const lfo, float* const params, float id, tMem
     LFOModule->lfo_type = type;
 
     LFOModule->mempool = m;
-
-    LFOModule->counter = 0;
-
+    LFOModule->phase = 0.0f;
+    LFOModule->shape = 0.0f;
+    LFOModule->syncNoteOn = 0;
+    LFOModule->amp =  1.0f;
     LFOModule->lowOrHigh = 1.0f;
     //tSineTriLFO_create  (mempool, &LFOModule->sineTriLFO);
     tSineTriLFO_init    (m->leaf, &LFOModule->sineTriLFO);
@@ -76,51 +77,35 @@ void tLFOModule_tick (tLFOModule const lfo)
     switch (lfo->lfo_type)
     {
         case(LFOTypeSineTri):
-            lfo->header.outputs[0] =tSineTriLFO_tick(&lfo->sineTriLFO);
+            lfo->header.outputs[0] =tSineTriLFO_tick(&lfo->sineTriLFO) * lfo->amp;
             break;
         case(LFOTypeSawSquare):
-            lfo->header.outputs[0] = tSawSquareLFO_tick(&lfo->sawSquareLFO);
+            lfo->header.outputs[0] = tSawSquareLFO_tick(&lfo->sawSquareLFO) * lfo->amp;
             break;
         case(LFOTypeSine):
-            lfo->header.outputs[0] = tCycle_tick(&lfo->sineLFO);
+            lfo->header.outputs[0] = tCycle_tick(&lfo->sineLFO) * lfo->amp;
             break;
         case(LFOTypeTri):
-            lfo->header.outputs[0] = tTriLFO_tick(&lfo->triLFO);
+            lfo->header.outputs[0] = tTriLFO_tick(&lfo->triLFO) * lfo->amp;
             break;
         case(LFOTypeSawUp):
-            lfo->header.outputs[0] = tIntPhasor_tick(&lfo->sawLFO) * 2.0f - 1.0f;
+            lfo->header.outputs[0] = (tIntPhasor_tick(&lfo->sawLFO) * 2.0f - 1.0f) * lfo->amp;
             break;
         case(LFOTypeSawDown):
-            lfo->header.outputs[0] = (1.0f - tIntPhasor_tick(&lfo->sawLFO)) * 2.0f - 1.0f;
+            lfo->header.outputs[0] = ((1.0f - tIntPhasor_tick(&lfo->sawLFO)) * 2.0f - 1.0f) * lfo->amp;
             break;
         case(LFOTypeSquare):
-            lfo->header.outputs[0] = tSquareLFO_tick(&lfo->squareLFO);
+            lfo->header.outputs[0] = tSquareLFO_tick(&lfo->squareLFO) * lfo->amp;
             break;
         default:
             break;
     }
 
-    //lfo->header.outputs[0] = lfo->lfoTicker(lfo->theLFO);
-    //printf("Ticking!!");
 }
 
 //special noteOnFunction
 void tLFOModule_onNoteOn(tLFOModule const lfo, float vel)
 {
-    //printf("Note on!!");
-    // lfo->setterFunctions[LFOPhaseParam](lfo->theLFO, CPPDEREF lfo->params[LFOPhaseParam]); //call actual function
-
-    // if (lfo->counter == 0 && lfo->syncNoteOn == 1)
-    // {
-    //     lfo->counter = 1; // counter is a band-aid fix for issue in SoundEngine, where noteOn is called for both the actual noteOn and noteOff events
-    //     //printf("really on\n");
-    //     tLFOModule_setPhase(lfo, lfo->phase);
-    //     //printf("Cuz note offff!!!!\n");
-    // } else
-    // {
-    //     lfo->counter = 0;
-    //     //printf("really off\n");
-    // }
     if ((vel > 0.0001f) && (lfo->syncNoteOn))
     {
         tLFOModule_setPhase(lfo, lfo->phase);
@@ -173,7 +158,7 @@ void tLFOModule_setRate (tLFOModule const lfo, float rate)
 
 
 void tLFOModule_setShape(tLFOModule const lfo, float shape)
-{
+{   lfo->shape = shape;
     switch (lfo->lfo_type)
     {
         case(LFOTypeSineTri):
@@ -241,6 +226,7 @@ void tLFOModule_setType (tLFOModule const lfo, int type)
     //tLFOModule_setParameter(lfo, LFORateParam, lfo->inputRate);
     tLFOModule_setRate(lfo, lfo->rate);
     tLFOModule_setPhase(lfo, lfo->phase);
+    tLFOModule_setShape(lfo, lfo->shape);
 }
 
 void tLFOModule_setParameter(tLFOModule const lfo, int parameter_id, float input)
@@ -292,8 +278,13 @@ void tLFOModule_setParameter(tLFOModule const lfo, int parameter_id, float input
             break;
 
         case LFOSyncNoteOnParam:
-            lfo->syncNoteOn = (uint8_t)input;
+            lfo->syncNoteOn = (uint8_t)(input * 1.1f);
             //printf("changed sync!!!");
+            break;
+
+        case LFOAmpParam:
+            lfo->amp = input;
+            //printf("changed amp!!!");
             break;
         default:
             break;

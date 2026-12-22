@@ -303,22 +303,16 @@ void tFiltModule_setParameter(tFiltModule const filt, FiltParams param_type, flo
 	        break;
 	    case FiltMidiPitch:
 	        filt->inputNote = input * 127.0f;
-	        //tFiltModule_setFreq(filt, filt->mtofTable->table[(int)((input/127)*16383)]);
 		    break;
 	    case FiltCutoff:
 	        filt->cutoffKnob = input;
 	        filt->cutoffFreq = LEAF_interpolateTableLookupFunction(input, filt->filtFreqTable);
-	        //filt->cutoffFreq = filt->filtFreqTable->table[(uint32_t)(input * filt->filtFreqTable->tableSize-1)];
-	        //tSlopeRamp_setDest(&filt->cutoffSmoother, filt->filtFreqTable->table[(uint32_t)(input * filt->filtFreqTable->tableSize-1)]);
-	        //tSlopeRamp_setDest(&filt->cutoffSmoother, mtof(input*127.0f));
 		    break;
 	    case FiltGain:
 	        filt->gainKnob = input;
-	        //tSlopeRamp_setDest(&filt->gainSmoother, input);
 	        tFiltModule_setGain(filt, input);
 		    break;
 	    case FiltResonance:
-	        //tSlopeRamp_setDest(&filt->qSmoother, input);
 	        tFiltModule_setRes(filt, input);
 		    break;
 	    case FiltKeyfollow:
@@ -328,7 +322,6 @@ void tFiltModule_setParameter(tFiltModule const filt, FiltParams param_type, flo
 	        tFiltModule_setType(filt, (uint8_t)(input*8.5f));
 		    break;
 	    case FiltMix:
-	        //filt->mixSmoother.dest = input;
 	        filt->mix = input;
 	        break;
 	    default:

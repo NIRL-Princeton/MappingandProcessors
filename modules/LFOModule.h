@@ -21,6 +21,7 @@ typedef enum {
     LFOType,//non modulatable
     LFOLowOrHighParam,
     LFOSyncNoteOnParam,
+    LFOAmpParam,
     LFONumParams
 } LFOParams;
 
@@ -44,27 +45,17 @@ typedef struct _tLFOModule {
     tIntPhasor sawLFO;
     tSquareLFO squareLFO;
     float lowOrHigh;
+    float amp;
     uint32_t lfo_type;
 
     //tSetter setterFunctions[MAX_NUM_PARAMS]; // Array containing setter functions
 
     tLookupTable* table;
-
     float inputRate;
     float rate;
-    //tSetter freqSetter;
-    //tTickFuncReturningFloat lfoTicker;
-
     float phase;
-    //tSetter phaseSetter;
-    uint8_t counter;
-
     float shape;
-    tSlopeRamp shapeSmoother;
-    //tSetter shapeSetter;
-
     uint8_t syncNoteOn;
-
    tMempool* mempool;
 } _tLFOModule;
 
